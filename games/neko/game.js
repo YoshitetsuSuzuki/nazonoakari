@@ -387,7 +387,7 @@ Nazo.boot({
       ],
       q1: [
         { t: 'input', id: 'q1', prompt: '看板のお店は？（ひらがな・カタカナ・漢字、どれでもOK）',
-          check: a => n1(a) === 'さかなや',
+          check: a => ['さかなや', 'さかなてん'].includes(n1(a)) || /鮮魚/.test(a),
           near: a => {
             const n = n1(a);
             if (n === 'やかさな') return ['think', 'それは、看板にならんでるまんまだね。\n順番を入れかえてみよう！'];
@@ -430,7 +430,7 @@ Nazo.boot({
       ],
       q2: [
         { t: 'input', id: 'q2', prompt: '鈴を持った猫は、どこへ行った？',
-          check: a => { const n = n2(a); return n === 'ぱんや' || n === 'ぱん' || n.includes('ぱんや') || n.includes('べかり'); },
+          check: a => { const n = n2(a); return /^(お?ぱん(?!だ))/.test(n) || n.includes('ぱんや') || n.includes('べかり'); },
           near: a => {
             const r = a.normalize('NFKC'), n = n2(a);
             if (r.includes('花') || n.includes('はなや')) return ['think', 'おしい！ 花屋さんまでは合ってる！\nそこから、もう1つ「上へ」だよ。'];
@@ -484,6 +484,7 @@ Nazo.boot({
             if (n.includes('はち')) return ['think', 'ハチくん、首に赤い首輪をしてるよ。\nポンちゃんのお話を思い出して！'];
             if (n.includes('たま')) return ['think', 'タマちゃんは、まっしろな猫だね。\nクリちゃんは「白い子じゃなかった」って。'];
             if (n.includes('ごろ')) return ['think', 'ゴロくんのしっぽ、短くてまるいよ。\nムギちゃんは「長い」って言ってたね。'];
+            if (/みけ|三毛/.test(n)) return ['smile', 'そう、三毛猫の子！\nポスターに書いてある、その子の名前は？'];
             if (has(n, ['むぎ', 'くり', 'ぽん'])) return ['smile', 'その子は、お話してくれた子だよ。\nポスターの四匹の中から選んでね。'];
             return null;
           },
@@ -594,9 +595,9 @@ Nazo.boot({
     };
 
     /* 表記ゆれをそろえる */
-    function n1(a) { return norm(a).replace(/魚/g, 'さかな').replace(/屋/g, 'や').replace(/さん$/, ''); }
+    function n1(a) { return norm(a).replace(/魚/g, 'さかな').replace(/屋/g, 'や').replace(/店/g, 'てん').replace(/さん$/, '').replace(/^お(?=さかな)/, ''); }
     function n2(a) { return norm(a).replace(/屋/g, 'や').replace(/さん$/, ''); }
     function n3(a) { return norm(a).replace(/桃/g, 'もも').replace(/八/g, 'はち').replace(/玉/g, 'たま'); }
-    function n4(a) { return norm(a).replace(/小春/g, 'こはる').replace(/家/g, 'いえ').replace(/うち/g, 'いえ').replace(/君/g, 'きみ').replace(/私/g, 'わたし'); }
+    function n4(a) { return norm(a).replace(/小春/g, 'こはる').replace(/家|自宅|じたく/g, 'いえ').replace(/うち/g, 'いえ').replace(/君/g, 'きみ').replace(/私/g, 'わたし'); }
   },
 });

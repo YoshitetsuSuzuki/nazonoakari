@@ -151,7 +151,8 @@ Nazo.boot({
   },
   scenes(api) {
     const { N, S, fx, jump, flags, Audio, showPanel, hidePanel, flash, save } = api;
-    const normS = s => api.norm(s).replace(/引き?出し?/g, 'ひきだし').replace(/和/g, 'かず');
+    const normS = s => api.norm(s).replace(/引き?出し?|抽き?出し?|抽斗|ひき出し?/g, 'ひきだし').replace(/hikidashi/g, 'ひきだし')
+      .replace(/和/g, 'かず').replace(/^一(?=くん|君|$)/, 'かず').replace(/kazu/g, 'かず');
     const digits = api.digits;
     const MOTIF = [72, 76, 79, 81]; // ド・ミ・ソ・ラ
 const SONG = [72,76,79,81, 79,76,74,72, 76,79,81,84, 83,79,81,81];
@@ -231,7 +232,7 @@ return {
   shelfQ: [
     S('think', '「春から冬へ、はじめの一文字」……。'),
     { t: 'input', id: 'books', prompt: '本たちが示す言葉は？（ひらがなで）',
-      check: a => normS(a) === 'ひきだし',
+      check: a => normS(a).includes('ひきだし'),
       near: a => {
         const n = normS(a);
         if (n.length === 4 && [...n].sort().join('') === [...'ひきだし'].sort().join('')) return ['think', 'その4文字は合ってる気がする！ でも、順番が……。季節の順、だよね？'];
@@ -338,9 +339,10 @@ return {
     N('中には、一枚の白黒写真と、封をしたままの手紙。'),
     N('写真には、浴衣姿の女の子と、ハーモニカを持った男の子が写っている。'),
     S('sad', 'これ……わたし。お祭りの前の日に、二人で撮った写真……。'),
-    N('手紙は、シオリの字だった。'),
-    N('『＿＿くんへ\n　お祭りの日、約束を守れなくてごめんね。\n　急に熱が出て、病院に運ばれてしまいました。』'),
-    N('『来てくれなかったのは、わたしが窓にいなかったからかな。\n　元気になったら、またあの曲を聴かせてね。\n　それが、わたしのいちばんの宝物です。　シオリ』'),
+    N('そっと封を切る。手紙は、シオリの字だった。'),
+    N('『＿＿くんへ　お祭りの日、約束を守れなくてごめんね。\n　急に熱が出て、病院に運ばれてしまいました。'),
+    N('　来てくれなかったのは、わたしが窓にいなかったからかな。\n　元気になったら、またあの曲を聴かせてね。'),
+    N('　それが、わたしのいちばんの宝物です。　シオリ』'),
     S('sad', '……そっか。わたし、あの日、病院に……。\nそれで、そのまま……。'),
     fx(() => api.chara.classList.add('ghost')),
     S('eerie', '……ずっと、ここで待ってたんだね。わたし。'),
@@ -354,6 +356,7 @@ return {
       near: a => {
         const n = normS(a);
         if (n.includes('しおり')) return ['smile', 'それは、わたしの名前だよ。'];
+        if (/^k\.?h?$/.test(n)) return ['think', '「K.H」……それは、名前の頭文字だよね。\nKから始まる、ほんとうの名前は？'];
         if (/^(わたし|わたくし|ぼく|おれ|じぶん|あなた|きみ|私|僕|俺|自分)/.test(n)) return ['tearsmile', 'うん……。でも、ちゃんと名前で呼びたいな。'];
         return null;
       },

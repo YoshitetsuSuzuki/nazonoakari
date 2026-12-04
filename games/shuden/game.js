@@ -411,12 +411,13 @@ Nazo.boot({
           { label: '👜 車掌かばんを開ける', to: 'bag', if: f => f.q4 },
           { label: '🗺 ドアの上の路線図を見る', to: 'map' },
           { label: '🎫 ソラの切符を見る', to: 'ticket', if: f => f.ticket },
-          { label: '🚉 この電車の行き先を答える', to: 'destQ', if: f => f.q4 },
+          { label: '🚉 この電車の行き先を答える', to: 'destQ', if: f => f.q4 && f.photo && f.ticket },
         ]},
       ],
 
       /* ---- 会話（進み具合で変わる） ---- */
-      talk: [jump(f => !f.q1 ? 'talk1' : !f.q2 ? 'talk2' : !f.q3 ? 'talk3' : !f.q4 ? 'talk4' : 'talk5')],
+      // 切符（行き先は5文字・最後が「ん」）は謎5の材料なので、どの時点でも最初の会話で必ず見せる
+      talk: [jump(f => !f.t1 ? 'talk1a' : !f.q1 ? 'talk1' : !f.q2 ? 'talk2' : !f.q3 ? 'talk3' : !f.q4 ? 'talk4' : 'talk5')],
       talk1: [when(f => f.t1, 'talk1b', 'talk1a')],
       talk1a: [
         S('normal', 'ぼくの切符、見る？\n行き先が書いてあるはずなんだけど……。'),
@@ -548,7 +549,7 @@ Nazo.boot({
       ],
       adQ: [
         { t: 'input', id: 'q2', prompt: '広告のこたえ（つぎの駅）は？',
-          check: a => clean(a) === 'とうだい' || a.includes('灯台'),
+          check: a => clean(a.normalize('NFKC').replace(/([トと])ー/g, '$1う')) === 'とうだい' || /灯台|東大/.test(a),
           near: a => {
             const n = clean(a);
             if (n === 'とう' || n === 'だい') return ['think', 'それ、半分だけかも！\nもう一つの野菜も引き算して、くっつけてみて。'];
@@ -675,7 +676,8 @@ Nazo.boot({
         fx(() => { Audio.play('tense'); showPanel('map'); }),
         S('think', '終点の名前……おきゃくさん、わかる？'),
         { t: 'input', id: 'q5', prompt: 'この電車の行き先――終点の名前は？（5文字）',
-          check: a => /じいちゃん|じぃちゃん|じっちゃん|^お?じちゃん|爺ちゃん|祖父ちゃん/.test(clean(a)),
+          // 「じーちゃん」の長音は norm で消えて「おじちゃん（叔父）」と区別できなくなるので、先に「い」へ置きかえる
+          check: a => /じいちゃん|じぃちゃん|じっちゃん|爺ちゃん|祖父ちゃん/.test(clean(a.normalize('NFKC').replace(/([じジ])[ー〜~]/g, '$1い'))),
           near: a => {
             const n = clean(a);
             if (/じいじ|じいさん|じいさま|そふ|祖父|爺/.test(n)) return ['tearsmile', 'うん……その人だ、きっと。でも、ぼくは\n別の呼び方をしてた。『ん』で終わる5文字の。'];

@@ -156,8 +156,11 @@ Nazo.extend({
   scenes: api => { const { N, S, fx, jump } = api; return { ch2_start: [ … ] }; },
   notes: [ … ],
   panels: { … },
+  css: `/* この章だけで使う CSS（任意） */`,
 });
 ```
+
+章ファイルが読み込み済みかは `api.hasScene('ch3_start')` で調べられる。
 
 ## 動作確認のしかた（画面なしの Chrome で自動プレイ）
 
@@ -185,8 +188,8 @@ Nazo.extend({
   --user-data-dir=<scratch>/prof --virtual-time-budget=60000 --dump-dom "file://<scratch>/test.html" | grep -o 'data-log="[^"]*"'
 ```
 
-スクリーンショットは `--window-size=1280,720 --screenshot=<scratch>/x.png`。スマホ幅は headless の window-size が効かないことがあるため、375px 幅の iframe に入れて撮る。撮った画像は必ず目で確認する。
-`node --check games/<id>/game.js` で構文チェックも行う。
+スクリーンショットは `--window-size=1280,720 --screenshot=<scratch>/x.png`。スマホ幅は headless の window-size が効かないことがあるため、375px 幅の iframe に入れて撮る。iframe の中ではエンジンが表示を止める（他サイトへの埋め込み対策）ので、確認用ページでは読み込み前に `window.NAZO_ALLOW_EMBED = true` を設定する。選択肢の形でヒントを出すときは `api.useHint()` でヒント回数に数える。撮った画像は必ず目で確認する。
+`node --check games/<id>/game.js` で構文チェックも行う。同じ Chrome プロフィールで何度も撮ると古い game.js が使われることがあるので、確認用ページでは `game.js?v=<時刻>` のように読み込むか、プロフィールを変える。
 
 ## 作品づくりのルール
 

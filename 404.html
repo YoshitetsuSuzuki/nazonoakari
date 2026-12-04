@@ -9,8 +9,9 @@
 /* GitHub Pages ではどの階層の URL でもこのページが返るため、サイトのルートを base に設定して相対リンクを正しく解決する */
 (function () {
   if (location.protocol === 'file:') return;
-  var p = location.pathname, i = p.indexOf('/nazonoakari/');
-  document.write('<base href="' + (i >= 0 ? p.slice(0, i) + '/nazonoakari/' : '/') + '">');
+  // サイトのルートは固定値にする（URL から組み立てると、細工したURLで外部を base にされる恐れがあるため）
+  var b = document.createElement('base'); b.href = '/nazonoakari/';
+  document.head.appendChild(b);
 })();
 </script>
 <meta name="theme-color" content="#171b36">

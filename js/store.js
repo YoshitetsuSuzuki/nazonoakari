@@ -51,7 +51,7 @@
     } catch (e) { return null; }
   }
   function saveLicense(data) {
-    var payload = decodePayload(data.token);
+    var payload = data && typeof data.token === 'string' && /^[a-z0-9][a-z0-9_-]{0,31}$/.test(String(data.product)) ? decodePayload(data.token) : null;
     if (!payload || payload.p !== data.product) throw StoreError('bad_response', 'サーバーから受け取った購入情報が正しくありません。もう一度お試しください。');
     var all = readAll();
     all[data.product] = { token: data.token, code: data.code || (all[data.product] && all[data.product].code) || null, savedAt: Date.now() };
@@ -132,8 +132,9 @@
 
   function buy(product, opts) {
     opts = opts || {};
-    try { if (opts.returnUrl) sessionStorage.setItem(RETURN_KEY, String(opts.returnUrl)); } catch (e) {}
-    try { if (opts.returnUrl) localStorage.setItem(RETURN_KEY, String(opts.returnUrl)); } catch (e) {}
+    var ret = safeReturnUrl(opts.returnUrl);
+    try { if (ret) sessionStorage.setItem(RETURN_KEY, ret); } catch (e) {}
+    try { if (ret) localStorage.setItem(RETURN_KEY, ret); } catch (e) {}
     return request('/api/checkout', { method: 'POST', body: { product: product } }).then(function (data) {
       if (!data.url || !/^https:\/\/checkout\.stripe\.com\//.test(data.url)) throw StoreError('bad_response', '決済ページを開けませんでした。時間をおいて、もう一度お試しください。');
       location.href = data.url;
@@ -179,29 +180,61 @@
     });
   }
 
+  // 指定の章までを順に読み込む（途中の章から再開したとき、前の有料章も必要になるため）
   function loadChapter(product, chapter, gameId) {
+    var n = Number(chapter), chain = Promise.resolve();
+    for (var c = 2; c <= n; c++) (function (c) { chain = chain.then(function () { return loadOne(product, c, gameId); }); })(c);
+    return chain;
+  }
+  function fetchChapter(product, chapter, token) {
+    return request('/api/content/' + encodeURIComponent(product) + '/' + encodeURIComponent(chapter), { token: token, raw: true });
+  }
+  function loadOne(product, chapter, gameId) {
     var key = product + '/' + chapter;
     if (loaded[key]) return loaded[key];
     var lic = getLicense(product);
     if (!lic) return Promise.reject(StoreError('no_license', 'この作品の購入情報がこの端末にありません。購入済みの方は「購入コードで復元」をお試しください。'));
-    var p = request('/api/content/' + encodeURIComponent(product) + '/' + encodeURIComponent(chapter), { token: lic.token, raw: true })
+    var p = fetchChapter(product, chapter, lic.token)
+      .catch(function (e) {
+        // ライセンスの有効期限切れ：保存してある購入コードで取り直して（サーバーが返金の有無を確認し直す）、1回だけやり直す
+        if (e.code !== 'expired') throw e;
+        if (!lic.code) { forget(product); throw e; }
+        return restoreByCode(lic.code).then(function (fresh) {
+          if (fresh.product !== product) throw StoreError('bad_response', 'サーバーから受け取った購入情報が正しくありません。購入コードで復元してください。');
+          return fetchChapter(product, chapter, fresh.token);
+        });
+      })
       .then(runScript)
       .catch(function (e) {
         delete loaded[key];
-        // 署名が通らない・失効したライセンスは消して、復元をうながす
-        if (e.code === 'invalid_token' || e.code === 'refunded' || e.code === 'wrong_product') {
-          var all = readAll(); delete all[product]; writeAll(all);
-        }
+        // 署名が通らない・失効した・期限切れで更新できないライセンスは消して、復元をうながす
+        if (e.code === 'invalid_token' || e.code === 'refunded' || e.code === 'wrong_product' || e.code === 'expired') forget(product);
         throw e;
       });
     loaded[key] = p;
     return p;
   }
 
+  function forget(product) { var all = readAll(); delete all[product]; writeAll(all); }
+
+  // 戻り先は「このサイトの中（store.js と同じ場所の1つ上のフォルダ以下）」の http(s)/file の URL だけ。
+  // 同じ github.io オリジンの別リポジトリ・よそのサイト・javascript: などは捨てる
+  function siteBase() {
+    try { return new URL('../', scriptSrc || location.href).href; } catch (e) { return null; }
+  }
+  function safeReturnUrl(u) {
+    if (!u) return null;
+    try {
+      var x = new URL(String(u), location.href), base = siteBase();
+      if (!/^(https?|file):$/.test(x.protocol) || x.protocol !== location.protocol) return null;
+      if (!base || x.href.indexOf(base) !== 0) return null;
+      return x.href;
+    } catch (e) { return null; }
+  }
   function takeReturnUrl() {
     var v = null;
     try { v = sessionStorage.getItem(RETURN_KEY) || localStorage.getItem(RETURN_KEY); sessionStorage.removeItem(RETURN_KEY); localStorage.removeItem(RETURN_KEY); } catch (e) {}
-    return v;
+    return safeReturnUrl(v);
   }
 
   window.NazoStore = {
@@ -216,6 +249,7 @@
     config: config,
     isConfigured: function () { return ensureSite().then(function () { return !!currentApi(); }); },
     takeReturnUrl: takeReturnUrl,
-    forget: function (product) { var all = readAll(); delete all[product]; writeAll(all); },
+    safeReturnUrl: safeReturnUrl,
+    forget: forget,
   };
 })();

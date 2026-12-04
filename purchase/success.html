@@ -2,6 +2,9 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' file: https://fonts.gstatic.com; img-src 'self' file: data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'self'; object-src 'none'">
+<script>/* 他サイトの枠（iframe）の中では表示しない（クリックジャッキング対策。GitHub Pages ではヘッダーで禁止できないため） */
+if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location.replace(window.self.location.href); } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -51,13 +54,13 @@
   var works = window.NAZO_WORKS || [];
   var site = window.NAZO_SITE || {};
   function work(p) { for (var i = 0; i < works.length; i++) if ((works[i].product || works[i].id) === p) return works[i]; return null; }
-  // 戻り先は同じサイト内だけ許可（よそのサイトへ飛ばされないように）
+  // 戻り先はこのサイトの中（purchase/ の1つ上のフォルダ以下）だけ許可。よそのサイト・同じ github.io の別リポジトリ・javascript: は捨てる
   function safeReturn(u) {
+    if (window.NazoStore && NazoStore.safeReturnUrl) return NazoStore.safeReturnUrl(u);
     if (!u) return null;
     try {
-      var x = new URL(u, location.href);
-      if (!/^(https?|file):$/.test(x.protocol)) return null;
-      if (x.origin === location.origin || x.origin === 'https://yoshitetsusuzuki.github.io') return x.href;
+      var x = new URL(u, location.href), base = new URL('../', location.href).href;
+      if (/^(https?|file):$/.test(x.protocol) && x.protocol === location.protocol && x.href.indexOf(base) === 0) return x.href;
     } catch (e) {}
     return null;
   }

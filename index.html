@@ -18,9 +18,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="nazo/nazo.css">
 <script>document.documentElement.className += ' js';</script>
 <script src="data/works.js"></script>
 <script src="assets/site.js" defer></script>
+<script src="data/riddles.js" defer></script>
+<script src="nazo/nazo.js" defer></script>
 </head>
 <body data-page="home">
 <header data-site-header></header>
@@ -87,21 +90,22 @@
     </section>
 
     <section class="section riddle" id="riddle" aria-labelledby="riddle-h">
+      <!-- data/riddles.js の小謎から、日付で選んだ一問を nazo/nazo.js が描画する（下は読み込み前と JavaScript なしのときの表示） -->
       <div>
         <p class="date">今日の問題</p>
         <h2 id="riddle-h">今日の一問</h2>
-        <p class="q"></p>
+        <p class="q">毎日ちがう小謎（1問1〜3分で解ける短い謎）がここに出ます。</p>
       </div>
       <div>
         <form autocomplete="off">
           <div class="field">
             <label for="riddle-in">答え</label>
-            <input id="riddle-in" maxlength="8" inputmode="text">
+            <input id="riddle-in" maxlength="40" inputmode="text">
           </div>
           <button class="btn btn-lamp" type="submit">答える</button>
         </form>
         <p class="res" aria-live="polite"></p>
-        <p class="more">問題は毎日かわります。物語の中の謎は、こうした一問がいくつもつながってできています。</p>
+        <div class="btn-row"><a class="btn btn-secondary" href="nazo/index.html">小謎コーナーへ（全50問）</a></div>
       </div>
     </section>
 

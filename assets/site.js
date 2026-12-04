@@ -6,6 +6,15 @@
 (function () {
   'use strict';
 
+  /* 他サイトへの埋め込み（クリックジャッキング）を防ぐ */
+  if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { top.location.replace(location.href); } catch (e) {} }
+
+  /* 作品の絵が読めなかったときの代わりの絵（インラインの onerror を使わない） */
+  document.addEventListener('error', function (ev) {
+    var img = ev.target;
+    if (img && img.tagName === 'IMG' && img.dataset && img.dataset.fallback && img.src.indexOf(img.dataset.fallback) < 0) img.src = img.dataset.fallback;
+  }, true);
+
   /* ---------- サイトのルート（assets/ の1つ上）を求める ---------- */
   var me = document.currentScript || document.querySelector('script[src*="assets/site.js"]');
   var ROOT = me ? new URL('../', me.src).href : new URL('./', location.href).href;
@@ -41,7 +50,7 @@
   }
   function art(id) { return u('assets/art/' + id + '.svg'); }
   function artImg(w, alt) {
-    return '<img src="' + art(w.id) + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' + u('assets/art/default.svg') + '\'">';
+    return '<img src="' + art(w.id) + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async" data-fallback="' + u('assets/art/default.svg') + '">';
   }
   function lvHTML(lv, bare) {
     var pips = '';
@@ -74,6 +83,7 @@
       '<nav class="nav" id="site-nav" aria-label="サイト内">' +
       '<a href="' + u('index.html#works') + '">作品一覧</a>' +
       '<a href="' + u('index.html#how') + '">遊び方</a>' +
+      '<a href="' + u('nazo/index.html') + '"' + cur('nazo/index.html') + '>小謎</a>' +
       '<a href="' + u('streaming.html') + '"' + cur('streaming.html') + '>配信・実況</a>' +
       '<a href="' + u('help.html') + '"' + cur('help.html') + '>よくある質問</a>' +
       '</nav></div></div>';
@@ -259,7 +269,7 @@
 
   function buyBlock(w) {
     var site = storeReady();
-    var booth = !isPlaceholder(w.boothUrl);
+    var booth = !isPlaceholder(w.boothUrl) && /^https:\/\//.test(String(w.boothUrl || ''));
     var notice = (!site && !booth)
       ? '<p class="notice" role="status">販売の準備中です。第1章はいますぐ無料で遊べます。販売を始めたら、このページから購入できるようになります。</p>' : '';
     return '<section class="buy" aria-labelledby="buy-h">' +
@@ -316,7 +326,7 @@
 
     host.innerHTML =
       '<p class="crumbs"><a href="' + u('index.html') + '">ナゾノ灯</a>　／　<a href="' + u('index.html#works') + '">作品一覧</a></p>' +
-      '<div class="work-hero"><img src="' + art(w.id) + '" alt="「' + esc(w.title) + '」のイメージイラスト" onerror="this.onerror=null;this.src=\'' + u('assets/art/default.svg') + '\'">' +
+      '<div class="work-hero"><img src="' + art(w.id) + '" alt="「' + esc(w.title) + '」のイメージイラスト" data-fallback="' + u('assets/art/default.svg') + '">' +
       '<div class="seal' + (soon ? ' muted-seal' : '') + '" aria-hidden="true">' + esc(w.seal) + '</div></div>' +
       '<div class="work-layout"><div class="work-main work-intro">' +
       (paid ? '<span class="kind">製品版・長編</span>' : soon ? '<span class="kind">近日公開</span>' : done[w.id] ? '<span class="kind">クリア済み</span>' : '') +

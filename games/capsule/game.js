@@ -256,6 +256,19 @@ const CSS = `
 .cp-paper,.cp-board,.cp-ttp,.cp-seats{max-width:100%}
 .note .pv{flex-direction:column;align-items:center}
 .note .pv .cap{font-size:12px;color:var(--ink-dim);margin-top:6px}
+/* スマホ：座席表＋矢印が入力欄に隠れないよう詰める */
+@media (max-width:640px){
+  .cp-seats{padding:6px 8px 8px}
+  .cp-kt{margin:3px auto 4px}
+  .cp-grid{gap:3px}
+  .cp-grid div{padding:2px 0;font-size:12px}
+  .cp-rule{margin-top:5px;font-size:11px;line-height:1.4}
+  .cp-arrows{font-size:14px;margin-top:2px}
+  #panel .cp-seats + .cap,#panel .cp-ttp + .cap{display:none}
+  .cp-ttp{padding:6px 6px 6px}
+  .cp-tt th,.cp-tt td{padding:2px 1px}
+  .cp-code{margin-top:4px}
+}
 `;
 
 /* ============ 道具 ============ */
@@ -272,7 +285,7 @@ function setClock(api, h, m) {
 }
 const STAGE = [['yard', 15, 40], [null, 16, 5], ['broad', 16, 20], ['shoe', 16, 35], ['shoe', 16, 50]];
 function applyStage(api) {
-  const s = STAGE[api.flags.stage || 0];
+  const s = STAGE[api.flags.stage] || STAGE[0]; // セーブが壊れていても止まらないように
   setLayer(api, s[0]); setClock(api, s[1], s[2]);
 }
 
@@ -340,7 +353,7 @@ Nazo.boot({
     const memOn = () => fx(() => { hidePanel(); api.showChara(false); api.memory(true); });
     const memOff = () => fx(() => { api.memory(false); api.showChara(true); });
     const kanji = s => norm(s).replace(/黒板/g, 'こくばん').replace(/放送/g, 'ほうそう').replace(/室/g, 'しつ')
-      .replace(/下駄/g, 'げた').replace(/靴/g, 'くつ').replace(/箱/g, 'ばこ').replace(/昇降口/g, 'しょうこうぐち').replace(/会/g, 'あ').replace(/逢/g, 'あ');
+      .replace(/下駄/g, 'げた').replace(/下足/g, 'げそく').replace(/靴/g, 'くつ').replace(/^又/, 'また').replace(/箱/g, 'ばこ').replace(/昇降口/g, 'しょうこうぐち').replace(/会/g, 'あ').replace(/逢/g, 'あ');
     const CHIME = [76, 72, 74, 67, 67, 74, 76, 72];
 
     return {
@@ -562,7 +575,7 @@ Nazo.boot({
       ],
       q3in: [
         { t: 'input', id: 'q3', prompt: 'あんごうの答えは？（ひらがなで）',
-          check: a => ['げたばこ', 'くつばこ', 'しょうこうぐち'].includes(kanji(a)),
+          check: a => ['げたばこ', 'くつばこ', 'げそくばこ', 'しょうこうぐち'].includes(kanji(a)),
           near: a => {
             const n = kanji(a);
             if (n === 'げかばこ') return ['think', '「か」……それ、給食のカレーじゃない？\n給食は何時間目にも入らないよ。'];

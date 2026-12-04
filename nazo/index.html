@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小謎｜ナゾノ灯</title>
+<meta name="description" content="1問1〜3分で解ける短い謎「小謎（こなぞ）」を50問。言葉・図形・数字・ひらめきの4種類、3段階のヒントつき。登録不要・スマホ対応で、毎日ひとつずつ解けます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ナゾノ灯">
+<meta property="og:title" content="小謎｜ナゾノ灯">
+<meta property="og:description" content="1問1〜3分で解ける短い謎を50問。ヒントつき・登録不要。">
+<meta property="og:url" content="https://yoshitetsusuzuki.github.io/nazonoakari/nazo/">
+<meta property="og:image" content="https://yoshitetsusuzuki.github.io/nazonoakari/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#171b36">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="nazo.css">
+<script>document.documentElement.className += ' js';</script>
+<script src="../data/works.js"></script>
+<script src="../assets/site.js" defer></script>
+<script src="../data/riddles.js" defer></script>
+<script src="nazo.js" defer></script>
+</head>
+<body data-page="nazo">
+<header data-site-header></header>
+
+<main id="main">
+  <div class="wrap konazo">
+    <section id="kz-list" aria-labelledby="kz-h">
+      <div class="kz-intro">
+        <div>
+          <h1 id="kz-h">小謎</h1>
+          <p class="lead">1問1〜3分で解ける、短い謎。言葉・図形・数字・ひらめきの4種類があり、どの問題にも3段階のヒントがあります。解いた問題には封蝋が押されます。</p>
+        </div>
+        <div class="kz-progress" id="kz-progress" role="img" aria-label="クリアの記録">
+          <p class="kz-count"><b data-kz-solved>0</b><span>／<span data-kz-total>50</span>問クリア</span></p>
+          <div class="kz-lamps" id="kz-lamps" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="kz-filters">
+        <div class="kz-fgroup" role="group" aria-label="種類で絞り込む" data-kz-filter="kind">
+          <button class="chip" type="button" aria-pressed="true" data-v="all">すべての種類</button>
+          <button class="chip" type="button" aria-pressed="false" data-v="言葉">言葉</button>
+          <button class="chip" type="button" aria-pressed="false" data-v="図形">図形</button>
+          <button class="chip" type="button" aria-pressed="false" data-v="数字">数字</button>
+          <button class="chip" type="button" aria-pressed="false" data-v="ひらめき">ひらめき</button>
+        </div>
+        <div class="kz-fgroup" role="group" aria-label="難しさで絞り込む" data-kz-filter="lv">
+          <button class="chip" type="button" aria-pressed="true" data-v="all">すべての難しさ</button>
+          <button class="chip" type="button" aria-pressed="false" data-v="1">やさしい</button>
+          <button class="chip" type="button" aria-pressed="false" data-v="2">ふつう</button>
+          <button class="chip" type="button" aria-pressed="false" data-v="3">むずかしい</button>
+        </div>
+        <div class="kz-fgroup" data-kz-filter="open">
+          <button class="chip kz-open" type="button" aria-pressed="false">まだ解いていない問題だけ</button>
+        </div>
+      </div>
+      <p class="sr-only" id="kz-count" aria-live="polite"></p>
+      <ul class="kz-grid" id="kz-grid"></ul>
+      <noscript><p class="muted">小謎を解くには JavaScript が必要です。ブラウザの設定で JavaScript を有効にしてください。</p></noscript>
+    </section>
+
+    <section id="kz-q" hidden aria-label="問題"></section>
+  </div>
+</main>
+
+<footer data-site-footer></footer>
+</body>
+</html>

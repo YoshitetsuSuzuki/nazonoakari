@@ -1,0 +1,136 @@
+/* ナゾノ灯 小謎コーナー
+   一覧は「机に並べた便箋の切れ端」、解いた問題には封蝋の「解」。問題は一枚の便箋に書いて見せる。
+   トップの「今日の一問」（.riddle.today）もここで整える。 */
+
+.konazo [hidden],.today [hidden]{display:none!important}
+
+/* ---------- 見出しと記録 ---------- */
+.kz-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px 56px;align-items:end;padding-top:clamp(12px,4vw,40px)}
+.kz-intro h1{font-family:var(--serif);font-weight:800;font-size:clamp(44px,7.4vw,80px);line-height:1.15;letter-spacing:.14em}
+.kz-intro .lead{margin-top:16px;color:var(--fg-dim);max-width:31em;font-size:16px}
+.kz-progress{min-width:0}
+.kz-count{font-family:var(--serif);font-weight:700;color:var(--fg);display:flex;align-items:baseline;gap:6px;justify-content:flex-end}
+.kz-count b{font-size:clamp(40px,5vw,56px);line-height:1;color:var(--lamp);font-weight:800}
+.kz-count span{font-size:17px}
+.kz-lamps{display:grid;grid-template-columns:repeat(25,10px);gap:7px 6px;margin-top:12px;justify-content:end}
+.kz-lamps i{width:10px;height:10px;border-radius:50%;border:1px solid var(--line-strong);background:transparent}
+.kz-lamps i.on{background:var(--lamp);border-color:var(--lamp);box-shadow:0 0 6px rgba(239,201,102,.7)}
+
+/* ---------- 絞り込み ---------- */
+.kz-filters{display:flex;flex-wrap:wrap;gap:10px 22px;margin:clamp(28px,4vw,44px) 0 24px;padding-top:20px;border-top:1px solid var(--line)}
+.kz-fgroup{display:flex;flex-wrap:wrap;gap:8px}
+.kz-open[aria-pressed="true"]{background:var(--lamp);border-color:var(--lamp);color:#2a220c}
+
+/* ---------- 一覧（便箋の切れ端） ---------- */
+.kz-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(176px,100%),1fr));gap:22px 18px}
+.kz-tile{position:relative;display:flex;flex-direction:column;gap:4px;min-height:136px;height:100%;padding:14px 16px 14px;text-decoration:none;
+  background:var(--paper);color:var(--ink);border-radius:3px;transform:rotate(var(--tilt,0deg));
+  background-image:repeating-linear-gradient(transparent 0 27px,rgba(43,38,51,.07) 27px 28px);background-position:0 12px;
+  box-shadow:0 14px 22px -14px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.4) inset}
+.kz-tile:hover{text-decoration:none;background-color:#f7f1e4}
+.kz-tile:focus-visible{outline:3px solid var(--lamp);outline-offset:4px}
+.kz-tile-no{font-family:var(--serif);font-weight:700;font-size:13px;color:var(--wax);letter-spacing:.04em}
+.kz-tile-title{font-family:var(--serif);font-weight:800;font-size:18px;line-height:1.45}
+.kz-tile-meta{margin-top:auto;padding-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12px;color:#4f4757}
+.kz-tile-meta .lv .pips i{width:8px;height:8px}
+.kz-kind{display:inline-block;font-size:12px;font-weight:700;border:1px solid currentColor;border-radius:999px;padding:0 8px;line-height:1.6}
+.kz-tile .kz-kind{color:#5a4a20;border-color:rgba(90,74,32,.45)}
+.kz-stamp{position:absolute;right:-8px;bottom:-10px;--s:46px;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 36% 30%,var(--wax-light),var(--wax) 55%,var(--wax-deep));transform:rotate(-12deg);
+  box-shadow:0 2px 0 #5e1720,0 5px 10px rgba(0,0,0,.35),inset 0 0 0 3px rgba(0,0,0,.13);
+  font-family:var(--serif);font-weight:800;font-size:20px;color:#f6dcd6;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.kz-tile.is-done{background-color:#ece2cf}
+.kz-tile.is-done .kz-tile-title{color:#4f4757}
+.kz-empty{grid-column:1/-1;padding:40px 0;color:var(--fg-dim);text-align:center}
+
+/* ---------- 1問の画面 ---------- */
+.kz-back{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;width:min(760px,100%);margin:8px auto 0;font-size:14px}
+.kz-back a{color:var(--fg);padding:6px 0}
+.kz-back-count{color:var(--fg-dim)}
+.kz-back-count b{color:var(--lamp);font-family:var(--serif);font-size:18px}
+.kz-sheet{margin-top:36px;
+  background-image:repeating-linear-gradient(transparent 0 35px,rgba(43,38,51,.055) 35px 36px);background-position:0 20px}
+.kz-sheet-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:13px;color:var(--fg-dim)}
+.kz-sheet-meta .kz-no{font-family:var(--serif);font-weight:800;font-size:15px;color:var(--wax);letter-spacing:.04em}
+.kz-sheet-meta .kz-kind{color:#5a4a20;border-color:rgba(90,74,32,.45)}
+.kz-sheet h1{margin:10px 0 0}
+.kz-sheet h1:focus{outline:none}
+.kz-question{font-family:var(--serif);font-weight:500;font-size:clamp(18px,2.4vw,21px);line-height:1.95;margin-top:16px}
+.kz-art{margin:22px auto 0;display:flex;justify-content:center}
+.kz-art img{width:auto;max-width:100%;max-height:440px;height:auto}
+.kz-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:28px;padding-top:22px;border-top:1px dashed var(--line-strong)}
+.kz-form .field{flex:1 1 220px;margin:0}
+.kz-form .field input{font-size:20px}
+.kz-form .btn{flex:0 0 auto;min-width:120px}
+.kz-res{min-height:1.85em;margin-top:10px;font-size:15px}
+.kz-res.is-wrong{color:var(--err)}
+.kz-hints{margin-top:8px}
+.kz-hint-list{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:10px}
+.kz-hint-list li{background:rgba(239,201,102,.2);border-left:4px solid #b88a1c;padding:10px 14px;border-radius:0 3px 3px 0;font-size:15px;line-height:1.75}
+.kz-hint-list li:focus{outline:2px solid var(--wax);outline-offset:2px}
+.kz-hint-no{display:block;font-size:12px;font-weight:700;color:#7a5a10}
+.kz-solved{position:relative;margin-top:28px;padding-top:24px;border-top:1px dashed var(--line-strong)}
+.kz-solved h2{font-family:var(--serif);font-weight:800;font-size:clamp(24px,3.4vw,30px);margin:0;padding:0;border:0;color:var(--wax)}
+.kz-solved h2:focus{outline:none}
+.kz-answer{margin-top:8px;font-size:17px}
+.kz-answer b{font-family:var(--serif);font-size:22px}
+.kz-explain{margin-top:12px;line-height:1.9;padding-right:clamp(0px,10vw,96px)}
+.kz-seal{position:absolute;right:-6px;top:-4px;--s:84px;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 36% 30%,var(--wax-light),var(--wax) 55%,var(--wax-deep));transform:rotate(-12deg);
+  box-shadow:0 3px 0 #5e1720,0 8px 16px rgba(0,0,0,.35),inset 0 0 0 6px rgba(0,0,0,.13),inset 0 0 0 9px rgba(255,255,255,.05);
+  font-family:var(--serif);font-weight:800;font-size:36px;color:#f6dcd6;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+/* 正解した瞬間に一度だけ、封蝋が押される */
+.kz-solved.is-fresh .kz-seal{animation:kz-stamp .55s cubic-bezier(.3,1.4,.5,1) both}
+.kz-solved.is-fresh h2,.kz-solved.is-fresh .kz-answer,.kz-solved.is-fresh .kz-explain{animation:kz-ink .5s ease-out .35s both}
+@keyframes kz-stamp{0%{opacity:0;transform:scale(1.9) rotate(-34deg)}60%{opacity:1;transform:scale(.9) rotate(-9deg)}100%{transform:scale(1) rotate(-12deg)}}
+@keyframes kz-ink{from{opacity:0}to{opacity:1}}
+
+.kz-after{width:min(760px,100%);margin:28px auto 0;display:grid;gap:24px}
+.kz-share-label{font-size:14px;color:var(--fg-dim)}
+.kz-share .btn-row{margin-top:10px}
+.kz-share .btn{flex-direction:column;gap:0;min-height:44px;padding:8px 18px;font-size:14px}
+.kz-copied{min-height:1.6em;font-size:13px;color:var(--fg-dim);margin-top:6px;overflow-wrap:anywhere}
+.kz-pager{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding-top:20px;border-top:1px solid var(--line)}
+
+/* ---------- トップの「今日の一問」 ---------- */
+.riddle.today{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start}
+.riddle.today .date{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.today-no{font-family:var(--serif);font-weight:700;color:var(--lamp)}
+.today-kind{font-size:12px;font-weight:700;border:1px solid var(--line-strong);border-radius:999px;padding:0 8px;line-height:1.6;color:var(--fg)}
+.riddle.today h2{margin-top:6px;line-height:1.5}
+.today-art{margin-top:18px;background:var(--paper);border-radius:4px;padding:14px;max-width:420px;box-shadow:0 18px 30px -20px rgba(0,0,0,.7)}
+.today-art img{width:100%;height:auto;max-height:320px;object-fit:contain}
+.riddle.today form{margin-top:4px}
+.riddle.today .btn-row{align-items:center;margin-top:18px}
+.today-hint{margin-top:6px}
+.today-hint .btn{min-height:40px;padding:6px 16px;font-size:14px}
+.today-hint-text{margin-top:8px;font-size:14px;color:var(--fg);min-height:0}
+.today-hint-text:empty{display:none}
+.today-explain{margin-top:12px;font-size:15px;color:var(--fg-dim);border-left:3px solid var(--lamp);padding-left:14px;line-height:1.85}
+.today-more{color:var(--lamp);font-size:14px}
+
+@media (max-width:860px){
+  .kz-intro{grid-template-columns:1fr}
+  .kz-count{justify-content:flex-start}
+  .kz-lamps{justify-content:start;grid-template-columns:repeat(25,minmax(0,10px));gap:6px 4px}
+  .riddle.today{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .kz-grid{grid-template-columns:1fr 1fr;gap:16px 12px}
+  .kz-tile{min-height:124px;padding:12px 12px 12px}
+  .kz-tile-title{font-size:16px}
+  .kz-form .btn{flex:1 1 100%}
+  .kz-pager .btn{flex:1 1 100%}
+  .kz-seal{--s:64px;font-size:28px}
+  .kz-explain{padding-right:0}
+  .kz-solved h2{padding-right:64px}
+}
+@media (max-width:640px){
+  .kz-sheet.page-narrow{width:100%;padding-left:18px;padding-right:18px}
+  .kz-hint-btn{width:100%}
+}
+.kz-sheet .kz-hint-list{padding-left:0}
+@media (max-width:520px){
+  .kz-filters{gap:8px}
+  .kz-filters .chip{padding:4px 12px;min-height:36px;font-size:13px}
+}
