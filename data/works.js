@@ -65,4 +65,22 @@ window.NAZO_WORKS = [
     tags: ['暗号', '上級者向け', '深海', '図書館'],
     price: 0, playUrl: 'games/shinkai/index.html', page: 'works/shinkai.html',
   },
+  {
+    id: 'konbini', status: 'free', seal: '夜', paper: '#c4d2c0',
+    title: '午前二時のコンビニ',
+    catch: '毎晩午前二時に来る、ひと言もしゃべらないお客さん。その買い物は、暗号だった。',
+    desc: '夜勤のコンビニに毎晩来る、無口なおじいさん。新人のあなたは先輩と、取っておいた4枚のレシートを読み解いていく。品物の頭文字、個数、値段、棚の番号。並んだ品物に隠れていたのは、声では言えなかった言葉。少し不思議で、最後に温かい謎解きノベル。',
+    minutes: '約15〜20分', level: 2,
+    tags: ['泣ける', 'コンビニ', 'レシート', '冬'],
+    price: 0, playUrl: 'games/konbini/index.html', page: 'works/konbini.html',
+  },
+  {
+    id: 'toudai', status: 'free', seal: '灯', paper: '#d6c3a8',
+    title: '灯台守の最後の日誌',
+    catch: '毎晩九時、灯台は「しゃっくり」をする。',
+    desc: '灯を消したばかりの岬の灯台に、最後の灯台守の日誌が残されていた。雪の日がひとつもない天気欄、町の人が「しゃっくり」と呼んだ九時の瞬き。灯台は十九年間、誰に何を伝えていたのか。点滅と海図で読み解く、泣ける謎解きノベル。',
+    minutes: '約20分', level: 2,
+    tags: ['泣ける', '灯台', '暗号', '海'],
+    price: 0, playUrl: 'games/toudai/index.html', page: 'works/toudai.html',
+  },
 ];
