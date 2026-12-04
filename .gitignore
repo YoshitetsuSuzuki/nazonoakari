@@ -1,5 +1,17 @@
+# 公開するもの（GitHub Pages）だけを許可する。調査メモ・企画書・サーバー・有料章は公開しない。
 /*
-!/index.html
-!/games/
 !/.gitignore
 !/.nojekyll
+!/index.html
+!/404.html
+!/help.html
+!/contact.html
+!/streaming.html
+!/assets/
+!/data/
+!/engine/
+!/games/
+!/js/
+!/legal/
+!/purchase/
+!/works/

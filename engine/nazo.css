@@ -1,0 +1,91 @@
+:root{
+  --ink:#f5ecdf; --ink-dim:#c9bba6; --gold:#e8c88f; --panel:rgba(14,10,24,.84);
+  --line:rgba(232,200,143,.38); --accent:#c0394b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0810;color:var(--ink);overflow:hidden}
+body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+#game{position:fixed;inset:0;overflow:hidden}
+#bg{position:absolute;inset:0;width:100%;height:100%;transition:filter 1.2s}
+#bg.dark{filter:brightness(.55) saturate(.7)}
+#chara{position:absolute;bottom:0;left:50%;height:80%;max-height:760px;aspect-ratio:300/520;transform:translateX(-50%) translateY(0);
+  opacity:0;transition:opacity .6s, filter 1.2s, transform .6s;pointer-events:none;filter:drop-shadow(0 0 30px rgba(0,0,0,.5))}
+#chara.show{opacity:1}
+#game.memory #bg{filter:sepia(.9) brightness(.7) contrast(.9)}
+#game.memory #chara{filter:sepia(.9) brightness(.6)}
+#bg{transition:filter 1.2s}
+#chara.ghost{opacity:.62;filter:saturate(.35) brightness(1.15) drop-shadow(0 0 28px rgba(170,200,255,.65))}
+#chara.vanish{opacity:0;transform:translateX(-50%) translateY(-30px);transition:opacity 3s, transform 3s}
+#chara.bounce{animation:bounce .35s}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}40%{transform:translateX(-50%) translateY(-14px)}}
+#chara.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(-50%)}25%{transform:translateX(calc(-50% - 8px))}75%{transform:translateX(calc(-50% + 8px))}}
+
+#box{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);
+  width:min(880px,calc(100% - 32px));min-height:148px;background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:22px 26px 26px;backdrop-filter:blur(6px);cursor:pointer;z-index:5}
+#name{position:absolute;top:-17px;left:20px;padding:5px 16px;background:#2a1d33;border:1px solid var(--line);border-radius:999px;
+  font-family:"Shippori Mincho",serif;font-weight:700;font-size:15px;color:var(--gold);letter-spacing:.1em}
+#name:empty{display:none}
+#text{font-size:clamp(16px,2.2vw,19px);line-height:1.85;letter-spacing:.03em;white-space:pre-wrap;min-height:3.7em}
+#game.memory #text{color:#e8d5b0;font-style:italic}
+#text.narr{font-family:"Shippori Mincho",serif;color:#efe3cf}
+#next{position:absolute;right:20px;bottom:10px;color:var(--gold);font-size:13px;opacity:0}
+#next.on{opacity:1;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+
+#choices{position:absolute;inset:0 0 190px 0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:6;padding:16px}
+#choices.on{display:flex}
+.btn{font:inherit;font-size:16px;color:var(--ink);background:rgba(28,20,40,.9);border:1px solid var(--line);border-radius:12px;
+  padding:13px 22px;min-width:min(340px,100%);cursor:pointer;transition:background .2s, transform .1s;letter-spacing:.05em}
+.btn:hover{background:rgba(70,45,70,.95)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);border-color:#e8798a}
+.btn.small{min-width:0;padding:9px 14px;font-size:14px}
+
+#inputUI{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 168px);
+  width:min(880px,calc(100% - 32px));display:none;gap:8px;z-index:6;flex-wrap:wrap}
+#inputUI.on{display:flex}
+#answer{flex:1 1 200px;font:inherit;font-size:18px;padding:12px 16px;border-radius:12px;border:1px solid var(--gold);
+  background:rgba(250,244,232,.96);color:#2a1d33;outline:none;user-select:text}
+#answer:focus{box-shadow:0 0 0 3px rgba(232,200,143,.45)}
+
+#panel{position:absolute;top:max(18px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;display:none;
+  background:rgba(30,18,14,.92);border:1px solid var(--line);border-radius:14px;padding:16px 18px 12px;max-width:calc(100% - 32px)}
+#panel.on{display:block;animation:pop .35s}
+@keyframes pop{from{opacity:0;transform:translateX(-50%) scale(.94)}}
+#panel .cap{font-size:12px;color:var(--ink-dim);text-align:center;margin-top:8px}
+.shelf{display:flex;gap:6px;align-items:flex-end;justify-content:center;border-bottom:8px solid #5b3a24;padding:0 6px}
+.book{width:clamp(30px,8vw,46px);border-radius:4px 4px 2px 2px;display:flex;flex-direction:column;align-items:center;padding-top:12px;
+  box-shadow:inset -4px 0 0 rgba(0,0,0,.2), inset 3px 0 0 rgba(255,255,255,.12)}
+.book .no{width:22px;height:22px;border-radius:50%;background:#f4e7cc;color:#3a2418;font-size:12px;font-weight:700;display:grid;place-items:center;margin-bottom:8px}
+.book .tt{writing-mode:vertical-rl;font-family:"Shippori Mincho",serif;font-weight:700;font-size:clamp(13px,2.6vw,16px);color:#fbf3e2;letter-spacing:.12em}
+.lock{display:flex;gap:10px;justify-content:center;padding:6px 10px}
+.dial{width:54px;height:74px;border-radius:10px;background:linear-gradient(#3a2a20,#1d140f 50%,#3a2a20);border:2px solid #9b7a4c;
+  display:grid;place-items:center;font-size:34px;font-weight:700;color:#e8c88f;font-family:"Shippori Mincho",serif}
+
+#topbar{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;left:12px;z-index:8;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+@media (max-width:640px){#topbar .btn.small{padding:7px 10px;font-size:12px}}
+#topbar .btn{background:rgba(14,10,24,.7)}
+.note{background:rgba(30,20,34,.9);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.note h3{font-family:"Shippori Mincho",serif;font-size:15px;color:var(--gold);margin-bottom:6px}
+.note p{font-size:14px;line-height:1.8;white-space:pre-wrap}
+.note .pv{margin-top:10px;display:flex;flex-direction:column;align-items:center;overflow-x:auto}
+.empty{color:var(--ink-dim);text-align:center;padding:24px}
+
+.overlay{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;gap:18px;text-align:center;padding:24px;
+  background:radial-gradient(ellipse at center, rgba(40,22,30,.86), rgba(5,3,8,.97))}
+.overlay.hide{display:none}
+.title{font-family:"Shippori Mincho",serif;font-weight:700;font-size:clamp(26px,5.4vw,46px);letter-spacing:.12em;line-height:1.5;color:#f4e6cc;text-shadow:0 0 24px rgba(232,170,110,.45)}
+.sub{color:var(--ink-dim);font-size:14px;letter-spacing:.1em}
+.stats{display:grid;grid-template-columns:auto auto;gap:6px 18px;font-size:16px;text-align:left;margin:6px 0}
+.stats dt{color:var(--ink-dim)} .stats dd{color:var(--gold);font-weight:700}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15;transition:opacity .5s}
+@media (max-width:640px){
+  #chara{height:66%;bottom:120px}
+  #box{min-height:140px;padding:20px 18px 24px}
+  #inputUI{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 156px)}
+}
+
+@media (max-width:640px){#panel{top:calc(max(12px,env(safe-area-inset-top)) + 46px)}}
+.note .pv .cap{font-size:12px;color:var(--ink-dim);margin-top:6px;text-align:center}

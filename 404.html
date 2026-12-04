@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ページが見つかりません｜ナゾノ灯</title>
+<meta name="robots" content="noindex">
+<script>
+/* GitHub Pages ではどの階層の URL でもこのページが返るため、サイトのルートを base に設定して相対リンクを正しく解決する */
+(function () {
+  if (location.protocol === 'file:') return;
+  var p = location.pathname, i = p.indexOf('/nazonoakari/');
+  document.write('<base href="' + (i >= 0 ? p.slice(0, i) + '/nazonoakari/' : '/') + '">');
+})();
+</script>
+<meta name="theme-color" content="#171b36">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<header data-site-header></header>
+<main class="wrap">
+  <div class="lost">
+    <div class="seal" aria-hidden="true">？</div>
+    <h1>この封筒は、空っぽでした</h1>
+    <p>お探しのページは見つかりませんでした。URLが変わったか、ページを移動した可能性があります。</p>
+    <div class="btn-row">
+      <a class="btn btn-lamp" href="index.html#works">作品一覧を見る</a>
+      <a class="btn btn-secondary" href="help.html">よくある質問を見る</a>
+    </div>
+  </div>
+</main>
+<footer data-site-footer></footer>
+</body>
+</html>

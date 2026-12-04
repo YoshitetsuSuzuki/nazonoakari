@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>ご購入ありがとうございます｜ナゾノ灯</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+/* site.css が読めないときの最低限の見た目（:where で優先度0。site.css があればそちらが勝つ） */
+:where(body){margin:0;font-family:"Hiragino Sans","Yu Gothic",sans-serif;line-height:1.8;color:#2b2633;background:#efe7d8}
+:where(.page-narrow){max-width:640px;margin:24px auto;padding:24px 20px}
+:where(.btn){display:inline-block;padding:11px 22px;border-radius:4px;border:1px solid #7a1f29;font-weight:700;text-decoration:none;cursor:pointer;font-size:15px}
+:where(.btn-primary){background:#9c2a35;color:#fff}
+:where(.btn-secondary){background:transparent;color:#2b2633}
+:where(.panel){border:1px solid #c9bfae;border-radius:10px;padding:18px 20px;margin-top:16px}
+:where(.notice){border-left:4px solid #b88a1c;padding:10px 14px;background:#f6edd2;margin-top:16px}
+:where(.notice-error){border-left-color:#9c2a35;background:#f6dcdc}
+:where(.notice-success){border-left-color:#2c6a4a;background:#dcefe2}
+:where(.muted){color:#5c5466}
+:where(.btn-row){display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+:where(.spinner){display:inline-block;width:20px;height:20px;border:3px solid #ccc;border-top-color:#9c2a35;border-radius:50%;animation:nz-spin .9s linear infinite;vertical-align:middle}
+@keyframes nz-spin{to{transform:rotate(360deg)}}
+/* このページ専用 */
+.code-box{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(22px,6vw,30px);font-weight:700;letter-spacing:.12em;padding:8px 14px;border:2px dashed currentColor;border-radius:6px;background:#fffdf8;color:#2b2633;user-select:all}
+.copy-msg{font-size:14px}
+</style>
+</head>
+<body>
+<header data-site-header></header>
+<main class="page-narrow" id="main">
+  <h1 id="title">ご購入ありがとうございます</h1>
+  <div id="view" aria-live="polite">
+    <p class="muted"><span class="spinner" aria-hidden="true"></span>　お支払いを確認しています。このままお待ちください……</p>
+  </div>
+  <noscript><p class="notice notice-error">このページを使うには JavaScript を有効にしてください。</p></noscript>
+</main>
+<footer data-site-footer></footer>
+<script src="../data/works.js"></script>
+<script src="../js/store.js"></script>
+<script src="../assets/site.js" defer></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var q = new URLSearchParams(location.search);
+  var sessionId = q.get('session_id') || '';
+  var product = q.get('product') || '';
+  var works = window.NAZO_WORKS || [];
+  var site = window.NAZO_SITE || {};
+  function work(p) { for (var i = 0; i < works.length; i++) if ((works[i].product || works[i].id) === p) return works[i]; return null; }
+  // 戻り先は同じサイト内だけ許可（よそのサイトへ飛ばされないように）
+  function safeReturn(u) {
+    if (!u) return null;
+    try {
+      var x = new URL(u, location.href);
+      if (!/^(https?|file):$/.test(x.protocol)) return null;
+      if (x.origin === location.origin || x.origin === 'https://yoshitetsusuzuki.github.io') return x.href;
+    } catch (e) {}
+    return null;
+  }
+  var stored = window.NazoStore && NazoStore.takeReturnUrl ? NazoStore.takeReturnUrl() : null;
+  var returnUrl = safeReturn(q.get('return')) || safeReturn(stored);
+  var contact = site.contactEmail && site.contactEmail.indexOf('要記入') < 0 ? site.contactEmail : '';
+
+  function playButtons(p) {
+    var w = work(p);
+    var html = '<div class="btn-row">';
+    if (w && w.playUrl) html += '<a class="btn btn-primary" href="../' + esc(w.playUrl) + '">続きを遊ぶ</a>';
+    if (returnUrl && (!w || new URL('../' + w.playUrl, location.href).href !== returnUrl.split('#')[0])) html += '<a class="btn btn-secondary" href="' + esc(returnUrl) + '">購入前の画面に戻る</a>';
+    if (w && w.page) html += '<a class="btn btn-secondary" href="../' + esc(w.page) + '">作品ページへ</a>';
+    return html + '</div>';
+  }
+  function showLicense(lic, fresh) {
+    var w = work(lic.product);
+    var name = w ? w.title : lic.product;
+    $('view').innerHTML =
+      '<p class="notice notice-success">' + (fresh ? 'お支払いが完了しました。' : '') + '『' + esc(name) + '』の製品版を、この端末で遊べるようになりました。</p>' +
+      (lic.saved === false ? '<p class="notice notice-error">この端末のブラウザに購入情報を保存できませんでした（プライベートブラウズなどでは保存できません）。下の購入コードを必ず控え、通常のブラウザで「購入コードで復元」を行ってください。</p>' : '') +
+      (lic.code ? (
+        '<section class="panel">' +
+          '<h2 style="margin-top:0;padding-top:0;border-top:0">購入コード</h2>' +
+          '<div class="code-box"><span class="code" id="code">' + esc(lic.code) + '</span>' +
+          '<button class="btn btn-secondary" type="button" id="copy">コピー</button></div>' +
+          '<p class="copy-msg muted" id="copyMsg" aria-live="polite"></p>' +
+          '<p><b>このコードを必ず控えてください（メモ・スクリーンショットなど）。</b><br>' +
+          'スマホとパソコンなど<b>別の端末</b>で遊ぶときや、ブラウザのデータを消したときに、このコードで購入情報を復元できます。</p>' +
+          '<p class="muted" style="font-size:14px">コードを知っている人は誰でも復元できてしまうため、SNS などに載せたり他人に教えたりしないでください。復元は「購入済みの方」ページから行えます。</p>' +
+        '</section>') : '') +
+      playButtons(lic.product) +
+      '<p class="muted" style="font-size:14px;margin-top:24px">Stripe からの領収メールも届きます。ご不明な点は' + (contact ? '<a href="mailto:' + esc(contact) + '">' + esc(contact) + '</a>' : 'お問い合わせページ') + 'までご連絡ください。</p>';
+    var c = $('copy');
+    if (c) c.onclick = function () {
+      var done = function (ok) { $('copyMsg').textContent = ok ? 'コピーしました。メモアプリなどに貼り付けて保存してください。' : 'コピーできませんでした。コードを長押し（または選択）してコピーしてください。'; };
+      if (navigator.clipboard) navigator.clipboard.writeText(lic.code).then(function () { done(true); }, function () { done(false); });
+      else done(false);
+    };
+  }
+  function showError(e) {
+    var pending = e && (e.code === 'pending' || e.code === 'not_paid');
+    var retryable = e && (pending || e.code === 'network' || e.code === 'timeout' || e.code === 'rate_limited' || (e.status >= 500));
+    $('title').textContent = pending ? 'お支払いの確認待ちです' : '購入情報を受け取れませんでした';
+    $('view').innerHTML =
+      '<p class="notice ' + (pending ? '' : 'notice-error') + '">' + esc(e && e.message || '不明なエラーが起きました。') + '</p>' +
+      '<div class="btn-row">' +
+        (retryable ? '<button class="btn btn-primary" type="button" id="retry">もう一度確認する</button>' : '') +
+        '<a class="btn btn-secondary" href="restore.html' + (returnUrl ? '?return=' + encodeURIComponent(returnUrl) : '') + '">購入コードで復元する</a>' +
+      '</div>' +
+      '<p class="muted" style="font-size:14px;margin-top:20px">お支払いが済んでいるのに遊べない場合は、Stripe からの領収メールを添えて' +
+      (contact ? '<a href="mailto:' + esc(contact) + '">' + esc(contact) + '</a>' : '運営者') + 'へお問い合わせください。二重に購入する必要はありません。</p>';
+    var r = $('retry'); if (r) r.onclick = run;
+  }
+  function run() {
+    if (!window.NazoStore) return showError({ message: '購入処理のプログラムを読み込めませんでした。ページを再読み込みしてください。' });
+    if (!sessionId) {
+      // 再読み込みなどで session_id がないとき：この端末にあるライセンスを表示
+      var have = NazoStore.licenses().filter(function (l) { return !product || l.product === product; });
+      if (have.length) return showLicense(have[0], false);
+      $('title').textContent = '購入情報がありません';
+      $('view').innerHTML = '<p class="notice">このページは、お支払い完了後に自動で開くページです。購入済みの方は「購入コードで復元」をご利用ください。</p>' +
+        '<div class="btn-row"><a class="btn btn-primary" href="restore.html">購入コードで復元する</a></div>';
+      return;
+    }
+    $('view').innerHTML = '<p class="muted"><span class="spinner" aria-hidden="true"></span>　お支払いを確認しています。このままお待ちください……</p>';
+    NazoStore.claim(sessionId).then(function (lic) {
+      product = lic.product;
+      // アドレス欄から session_id を消しておく（履歴に残さない）
+      try { history.replaceState(null, '', location.pathname + '?product=' + encodeURIComponent(lic.product)); } catch (e) {}
+      sessionId = '';
+      showLicense(lic, true);
+    }, showError);
+  }
+  run();
+})();
+</script>
+</body>
+</html>

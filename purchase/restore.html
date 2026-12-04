@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>購入済みの方（復元）｜ナゾノ灯</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+/* site.css が読めないときの最低限の見た目（:where で優先度0。site.css があればそちらが勝つ） */
+:where(body){margin:0;font-family:"Hiragino Sans","Yu Gothic",sans-serif;line-height:1.8;color:#2b2633;background:#efe7d8}
+:where(.page-narrow){max-width:640px;margin:24px auto;padding:24px 20px}
+:where(.btn){display:inline-block;padding:11px 22px;border-radius:4px;border:1px solid #7a1f29;font-weight:700;text-decoration:none;cursor:pointer;font-size:15px}
+:where(.btn-primary){background:#9c2a35;color:#fff}
+:where(.btn-secondary){background:transparent;color:#2b2633}
+:where(.panel){border:1px solid #c9bfae;border-radius:10px;padding:18px 20px;margin-top:16px}
+:where(.notice){border-left:4px solid #b88a1c;padding:10px 14px;background:#f6edd2;margin-top:16px}
+:where(.notice-error){border-left-color:#9c2a35;background:#f6dcdc}
+:where(.notice-success){border-left-color:#2c6a4a;background:#dcefe2}
+:where(.muted){color:#5c5466}
+:where(.btn-row){display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+:where(.spinner){display:inline-block;width:20px;height:20px;border:3px solid #ccc;border-top-color:#9c2a35;border-radius:50%;animation:nz-spin .9s linear infinite;vertical-align:middle}
+@keyframes nz-spin{to{transform:rotate(360deg)}}
+/* このページ専用 */
+.code-input{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase}
+.lic-list{list-style:none;padding:0!important;margin:0}
+.lic-list li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding:10px 0;border-bottom:1px solid rgba(43,38,51,.14)}
+.lic-list code{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header data-site-header></header>
+<main class="page-narrow" id="main">
+  <h1>購入済みの方（別の端末で遊ぶ）</h1>
+  <p class="lead">購入したときに表示された「購入コード」を入力すると、この端末でも製品版を遊べるようになります。</p>
+  <div id="returnRow" class="btn-row" hidden></div>
+  <p id="notReady" class="notice" hidden>サイト内決済はただいま準備中です。BOOTH 版をお持ちの方は、ダウンロードしたファイルの index.html を開いて遊んでください。</p>
+
+  <section class="panel" style="margin-top:24px">
+    <h2 style="margin-top:0;padding-top:0;border-top:0">購入コードで復元</h2>
+    <form id="codeForm" novalidate>
+      <div class="field">
+        <label for="code">購入コード（12文字）</label>
+        <input id="code" name="code" class="code-input" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX" required>
+        <span class="hint">ハイフンは省略してもかまいません。大文字・小文字は区別しません。</span>
+      </div>
+      <div class="btn-row"><button class="btn btn-primary" type="submit" id="codeBtn">復元する</button></div>
+    </form>
+    <div id="codeResult" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="mailBox" style="margin-top:24px" hidden>
+    <h2 style="margin-top:0;padding-top:0;border-top:0">購入コードを忘れたとき</h2>
+    <p>購入時に入力したメールアドレスに、復元用のリンクをお送りします。</p>
+    <form id="mailForm" novalidate>
+      <div class="field">
+        <label for="email">メールアドレス</label>
+        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
+      </div>
+      <div class="btn-row"><button class="btn btn-secondary" type="submit" id="mailBtn">復元リンクを送る</button></div>
+    </form>
+    <div id="mailResult" aria-live="polite"></div>
+  </section>
+  <p id="noMail" class="muted" style="font-size:14px;margin-top:20px" hidden></p>
+
+  <section id="mine" style="margin-top:24px" hidden>
+    <h2>この端末で遊べる作品</h2>
+    <ul class="lic-list" id="mineList"></ul>
+  </section>
+  <noscript><p class="notice notice-error">このページを使うには JavaScript を有効にしてください。</p></noscript>
+</main>
+<footer data-site-footer></footer>
+<script src="../data/works.js"></script>
+<script src="../js/store.js"></script>
+<script src="../assets/site.js" defer></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var q = new URLSearchParams(location.search);
+  var works = window.NAZO_WORKS || [];
+  var site = window.NAZO_SITE || {};
+  function work(p) { for (var i = 0; i < works.length; i++) if ((works[i].product || works[i].id) === p) return works[i]; return null; }
+  // 戻り先は同じサイト内だけ許可（よそのサイトへ飛ばされないように）
+  function safeReturn(u) {
+    if (!u) return null;
+    try {
+      var x = new URL(u, location.href);
+      if (!/^(https?|file):$/.test(x.protocol)) return null;
+      if (x.origin === location.origin || x.origin === 'https://yoshitetsusuzuki.github.io') return x.href;
+    } catch (e) {}
+    return null;
+  }
+  var contact = site.contactEmail && site.contactEmail.indexOf('要記入') < 0 ? site.contactEmail : '';
+  var returnUrl = safeReturn(q.get('return'));
+  if (returnUrl) {
+    $('returnRow').hidden = false;
+    $('returnRow').innerHTML = '<a class="btn btn-secondary" href="' + esc(returnUrl) + '">← ゲームに戻る</a>';
+  }
+  function playRow(p) {
+    var w = work(p), h = '<div class="btn-row">';
+    if (returnUrl) h += '<a class="btn btn-primary" href="' + esc(returnUrl) + '">ゲームに戻って続きを遊ぶ</a>';
+    else if (w && w.playUrl) h += '<a class="btn btn-primary" href="../' + esc(w.playUrl) + '">続きを遊ぶ</a>';
+    return h + '</div>';
+  }
+  function renderMine() {
+    var list = window.NazoStore ? NazoStore.licenses() : [];
+    $('mine').hidden = !list.length;
+    $('mineList').innerHTML = list.map(function (l) {
+      var w = work(l.product);
+      return '<li><span><b>' + esc(w ? w.title : l.product) + '</b>' + (l.code ? '<br><span class="muted" style="font-size:14px">購入コード <code>' + esc(l.code) + '</code></span>' : '') + '</span>' +
+        (w && w.playUrl ? '<a class="btn btn-secondary" href="../' + esc(w.playUrl) + '">遊ぶ</a>' : '') + '</li>';
+    }).join('');
+  }
+  function busy(btn, on, label) { btn.disabled = on; btn.innerHTML = on ? '<span class="spinner" aria-hidden="true"></span>　確認しています' : label; }
+
+  $('codeForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var code = $('code').value.trim(), btn = $('codeBtn'), out = $('codeResult');
+    if (!code) { out.innerHTML = '<p class="notice notice-error">購入コードを入力してください。</p>'; $('code').focus(); return; }
+    if (!window.NazoStore) { out.innerHTML = '<p class="notice notice-error">購入処理のプログラムを読み込めませんでした。ページを再読み込みしてください。</p>'; return; }
+    busy(btn, true); out.innerHTML = '';
+    NazoStore.restoreByCode(code).then(function (lic) {
+      var w = work(lic.product);
+      out.innerHTML = (lic.saved === false
+        ? '<p class="notice notice-error">購入は確認できましたが、このブラウザに保存できませんでした（プライベートブラウズなどでは保存できません）。通常のブラウザでお試しください。</p>'
+        : '<p class="notice notice-success">復元しました。『' + esc(w ? w.title : lic.product) + '』の製品版を、この端末で遊べます。</p>') + playRow(lic.product);
+      renderMine();
+    }, function (e) {
+      out.innerHTML = '<p class="notice notice-error">' + esc(e.message) + '</p>';
+    }).then(function () { busy(btn, false, '復元する'); });
+  });
+
+  $('mailForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var email = $('email').value.trim(), btn = $('mailBtn'), out = $('mailResult');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { out.innerHTML = '<p class="notice notice-error">メールアドレスを正しく入力してください。</p>'; return; }
+    busy(btn, true); out.innerHTML = '';
+    NazoStore.requestRestoreEmail(email).then(function (r) {
+      out.innerHTML = '<p class="notice notice-success">' + esc(r.message) + '</p>';
+    }, function (e) {
+      out.innerHTML = '<p class="notice notice-error">' + esc(e.message) + '</p>';
+    }).then(function () { busy(btn, false, '復元リンクを送る'); });
+  });
+
+  var noMailText = '購入コードを忘れた場合は、Stripe からの領収メール（購入日・金額がわかるもの）を添えて' +
+    (contact ? ' <a href="mailto:' + esc(contact) + '">' + esc(contact) + '</a> ' : '運営者') + 'へお問い合わせください。';
+  renderMine();
+  if (!window.NazoStore) return;
+  NazoStore.isConfigured().then(function (ok) {
+    if (!ok) { $('notReady').hidden = false; return; }
+    NazoStore.config().then(function (cfg) {
+      if (cfg.emailRestore) $('mailBox').hidden = false;
+      else { $('noMail').hidden = false; $('noMail').innerHTML = noMailText; }
+    }, function () { $('noMail').hidden = false; $('noMail').innerHTML = noMailText; });
+    // メールの復元リンク（?code=…）から来たときは自動で復元
+    var c = q.get('code');
+    if (c) { $('code').value = c; $('codeForm').requestSubmit ? $('codeForm').requestSubmit() : $('codeBtn').click(); }
+  });
+})();
+</script>
+</body>
+</html>
