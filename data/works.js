@@ -119,4 +119,22 @@ window.NAZO_WORKS = [
     tags: ['青春', '学園', '文化祭', '感動'],
     price: 0, playUrl: 'games/bunkasai/index.html', page: 'works/bunkasai.html',
   },
+  {
+    id: 'shogi', status: 'free', seal: '駒', paper: '#dcc79a',
+    title: '祖父の遺した将棋盤',
+    catch: '三十年動かなかった将棋盤が示す、祖父の「宝」の在りか。',
+    desc: '祖父の四十九日のあと、和室で見つかった駒が並んだままの将棋盤。親戚は「隠し財産の在りかだ」と騒ぎ出す。盤のマス目、駒の数、古い棋譜帳――祖父の遺した宝さがしの先にあったものとは。将棋を知らなくても遊べる、家族の謎解きノベル。',
+    minutes: '約20分', level: 2,
+    tags: ['将棋', '家族', '感動', '初心者歓迎'],
+    price: 0, playUrl: 'games/shogi/index.html', page: 'works/shogi.html',
+  },
+  {
+    id: 'haishin', status: 'free', seal: '配', paper: '#cbb8e0',
+    title: '今夜の配信、謎あり。',
+    catch: '配信中に届いた挑戦状。本物の手がかりは、コメント欄の中に。',
+    desc: '配信99回目の夜、謎解き配信者ヒナタのもとに届いた差出人不明の挑戦状。間違い探し、アーカイブ、流れるコメント……配信画面のすべてが手がかりになる。架空のリスナーたちと五つの謎に挑む、実況・配信でみんなで考えて楽しめる謎解きノベル。',
+    minutes: '約20〜30分', level: 2,
+    tags: ['配信向け', 'コメント欄', 'みんなで解く', 'どんでん返し'],
+    price: 0, playUrl: 'games/haishin/index.html', page: 'works/haishin.html',
+  },
 ];
