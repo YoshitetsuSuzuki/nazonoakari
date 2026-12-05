@@ -83,4 +83,22 @@ window.NAZO_WORKS = [
     tags: ['泣ける', '灯台', '暗号', '海'],
     price: 0, playUrl: 'games/toudai/index.html', page: 'works/toudai.html',
   },
+  {
+    id: 'majo', status: 'free', seal: '薬', paper: '#cdbfdc',
+    title: '魔女の薬屋、店じまい',
+    catch: '店じまいの朝、魔女の先生が残したのは、最後の注文帳。',
+    desc: '森の薬屋の戸に、ある朝「本日 店じまい」の貼り紙。姿を消した魔女の先生が弟子に残したのは、ふしぎな調合メモがはさまった最後の注文帳だった。使い魔の黒猫と、薬びんの色や月のラベル、天秤の謎を解いていこう。子どもでも解ける、やさしい謎解きノベル。',
+    minutes: '約15分', level: 1,
+    tags: ['やさしい', 'ファンタジー', '親子で遊べる', 'ちょっと泣ける'],
+    price: 0, playUrl: 'games/majo/index.html', page: 'works/majo.html',
+  },
+  {
+    id: 'room404', status: 'free', seal: '扉', paper: '#b7bcb4',
+    title: '404号室の住人',
+    catch: '存在しない部屋に、今夜も手紙が届く。',
+    desc: 'このマンションに404号室はない。なのに毎朝、405号室の郵便受けには「404号室さま」あての封筒が届き、夜十時には壁の向こうからノックが響く。管理人のサヤと、存在しない部屋の住人の正体を追う。ホラー風味の謎解きノベル。',
+    minutes: '約20分', level: 2,
+    tags: ['ホラー風味', 'ミステリー', '泣ける', '暗号'],
+    price: 0, playUrl: 'games/room404/index.html', page: 'works/room404.html',
+  },
 ];
