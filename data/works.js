@@ -101,4 +101,22 @@ window.NAZO_WORKS = [
     tags: ['ホラー風味', 'ミステリー', '泣ける', '暗号'],
     price: 0, playUrl: 'games/room404/index.html', page: 'works/room404.html',
   },
+  {
+    id: 'uchu', status: 'free', seal: '星', paper: '#b4bdd6',
+    title: '迷子の宇宙飛行士',
+    catch: '届くのは途切れた記録だけ。夜の管制室で、宇宙の迷子を探す。',
+    desc: '通信の途絶えた小さな宇宙船から、断片的な記録と音声メモだけが届く。夜勤の管制室で、タイムスタンプ、ビット列、星図、受信機の記録を読み解き、船の中で何が起きたのかを推理する。乗員を地球へ帰す道は、ひとつしかない。上級者向けの本格SF謎解き。',
+    minutes: '約30分', level: 3,
+    tags: ['SF', '本格推理', '上級者向け', '宇宙'],
+    price: 0, playUrl: 'games/uchu/index.html', page: 'works/uchu.html',
+  },
+  {
+    id: 'bunkasai', status: 'free', seal: '祭', paper: '#e2bfa8',
+    title: '消えた文化祭',
+    catch: '卒業アルバムから、文化祭の一日だけが消えていた。',
+    desc: '十年前の卒業アルバムから、灯坂祭の二日目のページだけが抜けていた。写真も記録も残っておらず、先生たちも「覚えてない」と笑う。メニュー表、放送原稿、ステージの進行表、クラスTシャツ……残された手がかりをつないで、消された一日を取り戻す青春ミステリー。',
+    minutes: '約20分', level: 2,
+    tags: ['青春', '学園', '文化祭', '感動'],
+    price: 0, playUrl: 'games/bunkasai/index.html', page: 'works/bunkasai.html',
+  },
 ];

@@ -150,56 +150,6 @@
   }
 
   /* ---------- トップ ---------- */
-  var RIDDLES = [
-    {
-      q: '三つの<span class="box" aria-label="空欄"></span>に、同じひらがな一文字が入ります。<br><span class="box" aria-label="空欄"></span>め　<span class="box" aria-label="空欄"></span>し　<span class="box" aria-label="空欄"></span>い',
-      label: 'ひらがな一文字', hint: '答えはひとつとは限りません。',
-      check: function (v) {
-        var map = { 'あ': '雨・足・愛', 'か': '亀・菓子・貝', 'さ': '鮫・刺し・犀', 'た': '為・足し・鯛', 'こ': '米・腰・鯉', 'ま': '豆・増し・舞' };
-        return map[v] ? '正解です。「' + v + 'め・' + v + 'し・' + v + 'い」（' + map[v] + '）。ほかの答えも探してみてください。' : null;
-      }
-    },
-    {
-      q: '数字の並びの決まりを見つけて、<span class="box" aria-label="空欄"></span>に入る数を答えてください。<br>1　1　2　3　5　8　<span class="box" aria-label="空欄"></span>',
-      label: '数字', hint: '前のふたつの数に注目してみましょう。',
-      check: function (v) { return v === '13' ? '正解です。前のふたつを足すと次の数になります（5＋8＝13）。' : null; }
-    },
-    {
-      q: '漢字「一」「二」「三」「四」「五」。<br>五つの画数をすべて足すと、いくつになるでしょう。',
-      label: '数字', hint: '「四」と「五」の画数に気をつけて。',
-      check: function (v) { return v === '15' ? '正解です。1＋2＋3＋5＋4＝15。「四」は5画、「五」は4画です。' : null; }
-    },
-    {
-      q: 'ひとつ、ふたつ、みっつ……ここのつ。<br>数え方の終わりに「つ」がつかなくなるのは、いくつから？',
-      label: '数（ひらがなか数字）', hint: 'ここのつの次を、声に出して数えてみましょう。',
-      check: function (v) { return (v === '10' || v === 'とお' || v === '十' || v === 'とう') ? '正解です。「とお（十）」から「つ」がつかなくなります。' : null; }
-    }
-  ];
-  function norm(s) {
-    return String(s || '').trim().normalize('NFKC').replace(/\s+/g, '')
-      .replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
-  }
-  function mountRiddle() {
-    var box = document.getElementById('riddle');
-    if (!box) return;
-    var now = new Date();
-    var day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
-    var r = RIDDLES[day % RIDDLES.length];
-    box.querySelector('.date').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日の問題';
-    box.querySelector('.q').innerHTML = r.q;
-    box.querySelector('label').textContent = '答え（' + r.label + '）';
-    var res = box.querySelector('.res');
-    res.textContent = r.hint;
-    box.querySelector('form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var v = norm(box.querySelector('input').value);
-      if (!v) { res.className = 'res'; res.textContent = '答えを入力してから「答える」を押してください。'; return; }
-      var ok = r.check(v);
-      if (ok) { res.className = 'res ok'; res.textContent = ok; }
-      else { res.className = 'res'; res.textContent = '「' + v + '」ではないようです。' + r.hint; }
-    });
-  }
-
   function mountHome() {
     var done = cleared();
     var free = WORKS.filter(function (w) { return w.status === 'free'; });
@@ -255,7 +205,6 @@
       });
       render('all');
     }
-    mountRiddle();
   }
 
   /* ---------- 作品ページ ---------- */
