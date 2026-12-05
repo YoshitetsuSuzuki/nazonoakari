@@ -533,7 +533,7 @@ function showInput(node) {
   answerEl.value = ''; answerEl.inputMode = node.inputmode || 'text';
   $('backBtn').style.display = node.noBack ? 'none' : '';
   updateHintBtn();
-  inputUI.classList.add('on');
+  inputUI.classList.add('on'); fitPanel();
   setTimeout(() => answerEl.focus(), 50);
 }
 function updateHintBtn() { const left = curInput.hints.length - hintIdx; hintBtn.textContent = `ヒント（残り${left}）`; hintBtn.disabled = left <= 0; hintBtn.style.opacity = left > 0 ? 1 : .45; }
@@ -568,7 +568,15 @@ async function paywall(node) {
 }
 
 function panelHTML(kind) { const f = panels[kind]; return f ? f(api) : ''; }
-function showPanel(kind) { panel.innerHTML = panelHTML(kind); panel.classList.add('on'); }
+function showPanel(kind) { panel.innerHTML = panelHTML(kind); panel.classList.add('on'); fitPanel(); }
+// 背の低い画面で、パネルが入力欄（なければテキスト欄）の下に潜らないよう高さを抑える。あふれた分はパネル内でスクロール
+function fitPanel() {
+  if (!panel || !panel.classList.contains('on')) return;
+  panel.style.maxHeight = ''; panel.style.overflowY = '';
+  const limitEl = inputUI && inputUI.classList.contains('on') ? inputUI : box;
+  const room = limitEl.getBoundingClientRect().top - panel.getBoundingClientRect().top - 8;
+  if (room > 80 && panel.scrollHeight > room) { panel.style.maxHeight = room + 'px'; panel.style.overflowY = 'auto'; }
+}
 function hidePanel() { panel.classList.remove('on'); }
 function flash() { const f = $('flash'); f.style.transition = 'none'; f.style.opacity = .6; requestAnimationFrame(() => { f.style.transition = 'opacity .6s'; f.style.opacity = 0; }); }
 
@@ -661,7 +669,7 @@ function bindUI() {
   $('speedBtn').onclick = e => { e.stopPropagation(); speedIdx = (speedIdx + 1) % 3; updSpeed(); try { localStorage.setItem('nazo-speed', speedIdx); } catch (err) {} };
   updSpeed();
   if (window.ResizeObserver) {
-    const place = () => { inputUI.style.bottom = (window.innerHeight - box.getBoundingClientRect().top + 12) + 'px'; };
+    const place = () => { inputUI.style.bottom = (window.innerHeight - box.getBoundingClientRect().top + 12) + 'px'; fitPanel(); };
     new ResizeObserver(place).observe(box); window.addEventListener('resize', place); place();
   }
   box.addEventListener('click', advance);

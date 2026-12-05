@@ -171,7 +171,7 @@ function makeBG() {
     <path d="M1150 276 L1206 276 L1340 720 L1010 720Z" fill="url(#kbCone)"/>
     <ellipse cx="1178" cy="722" rx="200" ry="34" fill="#fff6d0" opacity=".35"/>
     <!-- ベンチとおじいさん -->
-    <g transform="translate(1110 452) scale(.78)">${grandpa({ snow: true })}</g>
+    <g id="kbGp" transform="translate(1110 452) scale(.78)">${grandpa({ snow: true })}</g>
     <g transform="translate(1060 600)"><rect x="0" y="0" width="250" height="40" rx="4" fill="#6b4630"/><text x="125" y="28" text-anchor="middle" font-size="22" fill="#d9b88a" opacity=".55" ${MIN}>ひなたや</text>
       <rect x="0" y="-4" width="250" height="6" rx="3" fill="#fff" opacity=".85"/>
       <rect x="-6" y="56" width="262" height="16" rx="4" fill="#7a5238"/><rect x="-6" y="52" width="262" height="6" rx="3" fill="#fff" opacity=".9"/>
@@ -439,6 +439,8 @@ function setScene(api) {
   const a = api.$('kbIn'), b = api.$('kbOut');
   if (a) a.style.display = out ? 'none' : '';
   if (b) b.style.display = out ? '' : 'none';
+  const gp = api.$('kbGp');
+  if (gp) gp.innerHTML = grandpa({ snow: true, mask: !api.flags.maskOff });
   setClock(api);
 }
 
@@ -504,13 +506,19 @@ Nazo.boot({
     const CHIME = () => Audio.seq([79, 76, 72, 76, 79, 84], .16, 'box');
     const clock = t => fx(() => { flags.clock = t; setClock(api); });
     // 表記ゆれ（漢字→かな）をそろえてから norm
-    const kana = a => norm(String(a)
-      .replace(/御目出度|お目出度/g, 'おめでと').replace(/目出度/g, 'めでと')
-      .replace(/二十歳|二十才|20歳|20才|２０歳|20さい|にじゅっさい|にじゅうさい/g, 'はたち')
-      .replace(/微笑|頬笑|ほほ笑/g, 'ほほえ')
+    const kana = a => norm(String(a).normalize('NFKC').replace(/\s/g, '')
+      .replace(/御目出度|お目出度/g, 'おめでと').replace(/目出度/g, 'めでと').replace(/目出/g, 'めで')
+      .replace(/二十歳|二十才|20歳|20才|20さい|にじゅっさい|にじゅうさい/g, 'はたち')
+      .replace(/(微笑|頬笑|ほほ笑|ホホ笑)み?/g, 'ほほえみ')
       .replace(/有り?難う?/g, 'ありがとう')
-      .replace(/時刻/g, 'じこく').replace(/見/g, 'み')
+      .replace(/時刻/g, 'じこく').replace(/[見観視]/g, 'み')
       .replace(/御帰|お帰|お還|おか帰/g, 'おかえ'));
+    // 答えの言葉そのもの（前後に余計な語がつくと不正解。「〜です」「答えは〜」だけは許す）
+    const ROMA = { おめでと: /^omedeto[uo]?(gozaimasu)?$/, はたちか: /^hatachika$/, ほほえみ: /^hohoemi$/, ありがと: /^arigato[uo]?(gozaimasu)?$/, じこく: /^jikoku(wo|o)?mite(na|ne)?$/, おかえり: /^okaeri(nasai)?$/ };
+    const exact = (a, re, roma) => {
+      const n = kana(a).replace(/^(こたえは|こたえ|答えは|答え)/, '').replace(/(です|だ)$/, '');
+      return re.test(n) || (!!roma && ROMA[roma].test(n));
+    };
 
     return {
       /* ---- はじまり ---- */
@@ -594,9 +602,10 @@ Nazo.boot({
       r1Again: [fx(() => showPanel('r1')), S('think', '月曜のレシート。並べた順のままだよ。'), jump('q1')],
       q1: [
         { t: 'input', id: 'q1', prompt: '月曜のレシートが伝えていることは？',
-          check: a => kana(a).includes('おめでと'),
+          check: a => exact(a, /^(お?誕生日|お?たんじょうび)?おめでと(う|うございます)?$/, 'おめでと'),
           near: a => {
             const n = kana(a);
+            if (n.includes('おめでと')) return ['think', '答えは、ひとつの言葉だけで\n入れてみて。'];
             if (n.includes('うとでめお')) return ['think', '逆から読んでるかも。\n上から順に、だね。'];
             if (/^おめで/.test(n)) return ['smile', 'いい感じ！\n最後の品物まで、読んでみて。'];
             if (/^(おめ|お)$/.test(n)) return ['think', 'その調子！\nほかの品物も、同じように読んでみて。'];
@@ -637,9 +646,10 @@ Nazo.boot({
       r2Again: [fx(() => showPanel('r2')), S('think', '火曜のレシート。同じものを、いくつも。'), jump('q2')],
       q2: [
         { t: 'input', id: 'q2', prompt: '火曜のレシートが伝えていることは？',
-          check: a => kana(a).includes('はたちか'),
+          check: a => exact(a, /^はたちか[あぁ]?$/, 'はたちか'),
           near: a => {
             const n = kana(a);
+            if (n.includes('はたちか')) return ['think', '答えは、ひとつの言葉だけで\n入れてみて。'];
             if (n.includes('おゆちと')) return ['think', 'それは頭文字だね。\n今度は、別の決まりがあるみたい。'];
             if (n === 'はたち' || n === 'はたちの') return ['think', '「はたち」……二十歳？ いい感じ！\nでも品物は四つ。最後のひとつも読んでみて。'];
             if (/^はた/.test(n)) return ['smile', 'その読み方で合ってると思う！\n最後まで、ていねいに数えてみて。'];
@@ -673,9 +683,10 @@ Nazo.boot({
       r3Again: [fx(() => showPanel('r3')), S('think', '650円、650円、140円、720円……。'), jump('q3')],
       q3: [
         { t: 'input', id: 'q3', prompt: '水曜のレシートが伝えていることは？',
-          check: a => kana(a).includes('ほほえみ'),
+          check: a => exact(a, /^ほほえみ$/, 'ほほえみ'),
           near: a => {
             const n = kana(a);
+            if (n.includes('ほほえみ')) return ['think', '答えは、ひとつの言葉だけで\n入れてみて。'];
             if (n.includes('まちほて')) return ['think', '頭文字じゃ、読めないね。\n値段のほうを見てみよう。'];
             if (/^ほほえ/.test(n) || n === 'ほほ') return ['smile', 'いい感じ！\n最後の720円も、同じように。'];
             if (/^(はは|ほは|はほ)/.test(n)) return ['think', '行は合ってる！\n十の位で、段を数えなおしてみて。'];
@@ -711,9 +722,10 @@ Nazo.boot({
       r4Again: [fx(() => showPanel('map')), S('think', 'あの人が、かごに入れた順番は……。'), jump('q4')],
       q4: [
         { t: 'input', id: 'q4', prompt: '木曜のレシートが伝えていることは？',
-          check: a => kana(a).includes('ありがと'),
+          check: a => exact(a, /^ありがと(う|うございます)?$/, 'ありがと'),
           near: a => {
             const n = kana(a);
+            if (n.includes('ありがと')) return ['think', '答えは、ひとつの言葉だけで\n入れてみて。'];
             if (n.includes('うりとあが')) return ['think', 'それは、わたしがレジを通した順。\nあの人が品物を取った順は、どうだろう？'];
             if (/^ありが/.test(n)) return ['smile', 'いい感じ！\n最後の棚まで、たどってみて。'];
             if (n.includes('うとがりあ')) return ['think', '逆から読んでるかも。\n入口から、順番に歩いてみて。'];
@@ -757,9 +769,11 @@ Nazo.boot({
       c5: [fx(() => showPanel('counter')), S('think', '縦に三つ、二列。……どう読むんだろう。'), jump('q5')],
       q5: [
         { t: 'input', id: 'q5', prompt: 'カウンターの品物が伝えていることは？',
-          check: a => { const n = kana(a); return n.includes('じこく') && n.includes('みて'); },
+          check: a => exact(a, /^じこく(を)?(みて(な|ね|ください)?|みろ|みよ)$/, 'じこく'),
           near: a => {
             const n = kana(a);
+            if (/^みて.*じこく/.test(n)) return ['think', '読む順番が、逆かも。\n縦書きは、右の列から読むんだよね。'];
+            if (n.includes('じこく') && n.includes('みて')) return ['think', '答えは、ひとつの言葉だけで\n入れてみて。'];
             if (n.includes('みじてこなく')) return ['think', '横に読むと、意味が通らないね。\nあの人、「縦に」三つずつ並べてた……。'];
             if (n.includes('じこく')) return ['smile', '「じこく」……時刻！\n左の列も、つづけて読んでみて。'];
             if (n.includes('みてな')) return ['smile', '「みてな」……見てな？\nなにを見ればいいんだろう。もう一列は？'];
@@ -788,11 +802,12 @@ Nazo.boot({
       ],
       q6: [
         { t: 'input', id: 'q6', prompt: '四枚のレシートが、最後に伝えていることは？',
-          check: a => kana(a).includes('おかえり'),
+          check: a => exact(a, /^おかえり(なさい)?$/, 'おかえり'),
           near: a => {
             const n = kana(a);
+            if (n.includes('おかえり')) return ['think', '答えは、ひとつの言葉だけで\n入れてみて。'];
             if (/^おはほあ|^おかえあ/.test(n)) return ['think', '最初の文字だけじゃ、ないみたい。\n時刻の数字を、使ってみて。'];
-            if (/^(1432|0104010302|01040302)/.test(api.digits(a))) return ['think', 'その数字で、言葉の中の文字を選ぶのかも。\nたとえば「4」なら……？'];
+            if (/^(1432|0104010302|01040302|0201020402030202)/.test(api.digits(a))) return ['think', 'その数字で、言葉の中の文字を選ぶのかも。\nたとえば「4」なら……？'];
             if (/^おかえ/.test(n)) return ['smile', 'あと一枚！\n木曜の時刻は「02」だよ。'];
             if (/^おか/.test(n)) return ['smile', 'いい感じ！ その読み方で、\n水曜と木曜も読んでみて。'];
             return null;
@@ -814,7 +829,7 @@ Nazo.boot({
         S('sad', 'この店の前の「ひなたや」。\nあれは、わたしの母の実家なの。'),
         S('sad', '額のすみの「ゆき」は、母の名前。\n母は二十歳のとき、祖父と大げんかして町を出たの。'),
         S('worry', 'それきり、一度も帰ってない。\nわたしは、祖父の顔も知らない。'),
-        S('think', 'この町の大学に来たのも、ここで働きはじめたのも、\n母の生まれた場所を、見てみたかったから。'),
+        S('think', 'となり町の大学を選んだのも、ここで働きはじめたのも、\n母の生まれた場所を、見てみたかったから。'),
         S('worry', 'だれにも言ってない。……なのに。'),
         N('おめでとう。はたちか。ほほえみ、ありがとう。\n――おかえり。'),
         N('連絡ノートの、店長の字を思い出す。\n「声が出せない方です。急かさず、ゆっくり」'),
@@ -833,7 +848,7 @@ Nazo.boot({
         N('おじいさんは、そこに座っていた。\nひざの上に、小さなメモ帳をのせて。'),
         S('worry', '……あの。'),
         S('sad', '……おじいちゃん、ですか。'),
-        fx(() => { flags.maskOff = true; showPanel('bench'); }),
+        fx(() => { flags.maskOff = true; setScene(api); showPanel('bench'); }),
         N('おじいさんは、ゆっくりとマスクを下ろした。\nそして一度だけ、深くうなずいた。'),
         N('マフラーのすきまに、のどの手術のあとが見えた。\nメモ帳に、ふるえる字が走る。'),
         T('メモ帳の字', '「声をなくして、やっと気づいた。\n言いたいことが、たくさんあった」'),

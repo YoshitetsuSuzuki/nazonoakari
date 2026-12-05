@@ -452,7 +452,7 @@ function recordSVG(f, x0 = 0) {
     <text x="${(GX + CELL * 4 + 22) / 2}" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3a22" ${MIN} letter-spacing="2">おとどけきろく</text>`;
   REC.forEach((r, i) => {
     const y = GY + i * CELL;
-    s += `<text x="12" y="${y + 20}" font-size="11.5" font-weight="700" fill="#7a5a3a" ${FONT}>${r.no}${r.who}</text>`;
+    s += `<text x="10" y="${y + 20}" font-size="${r.who.length > 3 ? 10.5 : 11.5}" font-weight="700" fill="#7a5a3a" ${FONT}>${r.no}${r.who}</text>`;
     for (let c = 0; c < 4; c++) {
       s += `<rect x="${GX + c * CELL}" y="${y}" width="${CELL}" height="${CELL}" fill="#fff" stroke="#b9a47a"/>`;
       const ch = f[r.f] ? r.w[c] : '';
@@ -613,11 +613,11 @@ const CSS = `:root{--accent:#6a4fa8;--gold:#f2d27a;--panel:rgba(36,22,40,.88);--
 #panel{background:rgba(42,26,30,.94)}
 .pp{background:#3a2618;border-radius:10px;padding:4px;font-family:"Zen Maru Gothic",sans-serif}
 .paper{background:#fbf3dd;color:#3a2a1a;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.35);font-family:"Zen Maru Gothic",sans-serif;position:relative}
-.notice{width:min(70vw,250px);padding:20px 18px 14px;text-align:center;background:#fffaf0}
+.notice{width:min(76vw,270px);padding:20px 18px 14px;text-align:center;background:#fffaf0}
 .notice .pin{position:absolute;top:6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#c0392b;box-shadow:0 2px 3px rgba(0,0,0,.4)}
 .notice .nt{font-family:"Shippori Mincho",serif;font-weight:700;letter-spacing:.3em;color:#7a3b3b;margin-bottom:6px}
 .notice p{font-family:"Shippori Mincho",serif;font-size:15px;line-height:1.8}.notice b{font-size:20px;color:#a0302a}
-.notice .sm{font-size:12px;margin-top:6px;color:#6b5236}.notice .sg{text-align:right;font-family:"Shippori Mincho",serif;font-size:13px;margin-top:6px}
+.notice .sm{font-size:11.5px;margin-top:6px;color:#6b5236}.notice .sg{text-align:right;font-family:"Shippori Mincho",serif;font-size:13px;margin-top:6px}
 .letter{width:min(82vw,340px);padding:16px 18px 18px;background:linear-gradient(#fbf1d6,#f1e2bc);border:1px solid #d9c49a}
 .letter .lt{font-family:"Shippori Mincho",serif;font-weight:700;font-size:19px;margin-bottom:6px}
 .letter p{font-family:"Shippori Mincho",serif;font-size:clamp(14px,3.9vw,16.5px);line-height:1.75;margin-bottom:3px}
@@ -726,7 +726,10 @@ Nazo.boot({
       .replace(/梅/g, 'うめ').replace(/干し?/g, 'ぼし')
       .replace(/花梨|榠樝|花林/g, 'かりん')
       .replace(/菊/g, 'きく')
-      .replace(/合格/g, 'ごうかく'));
+      .replace(/合格/g, 'ごうかく')
+      .replace(/薔薇/g, 'ばら').replace(/百合/g, 'ゆり').replace(/菫/g, 'すみれ').replace(/団栗/g, 'どんぐり')
+      .replace(/([ゴご])[ーｰ]/g, '$1う'))
+      .replace(/ringo/g, 'りんご').replace(/umeboshi/g, 'うめぼし').replace(/karin/g, 'かりん').replace(/kiku/g, 'きく').replace(/gou?kaku/g, 'ごうかく');
     const ok = n => fx(() => { hidePanel(); Audio.sfx('correct'); flash(); flags['q' + n] = true; });
 
     return {
@@ -894,7 +897,7 @@ Nazo.boot({
       o3Again: [fx(() => showPanel('spoon')), S('think', 'さじの大きさと、引き出しの番号……。'), jump('q3')],
       q3: [
         { t: 'input', id: 'q3', prompt: '③ ピピさんに、とどける薬は？',
-          check: a => kana(a).includes('かりん'),
+          check: a => { const n = kana(a); return n.includes('かりん') && !n.includes('かりんとう'); },
           near: a => {
             const n = kana(a), d = digits(a);
             if (n.includes('のささ')) return ['think', 'さじの数を、そのまま数えたのかな？\nさじは、大きさで量がちがうにゃ。'];
@@ -924,7 +927,7 @@ Nazo.boot({
         N('ピピさんは、あわてて森へ飛んでいった。'),
         S('think', 'あしたの、歌……？\nみんな、なにかかくしてるにゃ。'),
         fx(() => { flags.v3 = true; }),
-        jump('hub'),
+        when(f => !f.t2, 'talk2', 'hub'),
       ],
 
       /* ---- 謎4：天秤 ---- */
@@ -941,7 +944,7 @@ Nazo.boot({
       o4Again: [fx(() => showPanel('scale')), S('think', 'どんぐり1こと、おなじ重さの花……。'), jump('q4')],
       q4: [
         { t: 'input', id: 'q4', prompt: '④ 名前のない注文に、とどける薬は？',
-          check: a => { const n = kana(a); return n.includes('きく') && !/すみれ|ばら|ゆり|どんぐり/.test(n); },
+          check: a => { const n = kana(a); return n.includes('きく') && !/すみれ|ばら|ゆり|どんぐり|きくらげ/.test(n); },
           near: a => {
             const n = kana(a);
             if (n.includes('すみれ')) return ['think', 'すみれは、どんぐり2こ分にゃ。\nもっと軽い花が、あるみたい。'];
@@ -967,7 +970,7 @@ Nazo.boot({
         fx(() => hidePanel()),
         N('……でも、日がしずみかけても、\n④のお客さんは、だれも来なかった。'),
         S('worry', '目がかすんで、こまかい字が読めない人……。\nその人、どこにいるんだろうにゃ。'),
-        fx(() => Audio.sfx('unlock')),
+        fx(() => { save(); Audio.sfx('unlock'); }),
         N('そのとき。注文帳のさいごのページで、\nのりが、ぱちんと音をたててはがれた。'),
         jump('o5'),
       ],

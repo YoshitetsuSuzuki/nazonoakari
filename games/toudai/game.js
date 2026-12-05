@@ -172,15 +172,18 @@ const BG = `<svg viewBox="0 0 1600 900">
     ${STARS(11, 110, 200, 1400, 80, 470, .9)}
     <path d="M200 520 Q500 480 760 506 Q900 470 1060 452 Q1240 470 1400 500 V560 H200Z" fill="#0e1430"/>
     <rect x="200" y="540" width="1200" height="200" fill="url(#tdNSea)"/>
+    <!-- スマホ幅でも灯台が見えるよう、岬ごと左へ寄せる -->
+    <g transform="translate(-160 0)">
     <path d="M880 540 Q960 470 1060 464 Q1170 470 1260 540Z" fill="#090d1f"/>
     ${LIGHTHOUSE(1060, 470, 110)}
-    <g id="twBeam"><rect x="1048.5" y="346.8" width="23.1" height="11" fill="#fff1c4"/><g class="td-sweep"><polygon points="1060,352 260,296 260,404" fill="url(#tdBeamL)"/><polygon points="1060,352 1400,326 1400,378" fill="url(#tdBeam)" opacity=".7"/></g>
+    <g id="twBeam"><rect x="1048.5" y="346.8" width="23.1" height="11" fill="#fff1c4"/><g class="td-sweep"><polygon points="1060,352 380,296 380,404" fill="url(#tdBeamL)"/><polygon points="1060,352 1560,326 1560,378" fill="url(#tdBeam)" opacity=".7"/></g>
       <circle cx="1060" cy="352" r="44" fill="url(#tdBeamG)"/>
       <path d="M1040 560 v40 M1060 556 v70 M1080 562 v40" stroke="#ffe7a8" stroke-width="3" opacity=".35"/></g>
+    </g>
     <g id="twTorch" style="display:none">
-      <polygon points="760,690 1050,344 1070,362" fill="#fff2c4" opacity=".18"/>
-      <g transform="translate(720 676) rotate(-42)"><rect x="-6" y="-12" width="56" height="24" rx="6" fill="#2e3346"/><rect x="44" y="-16" width="16" height="32" rx="4" fill="#4a5068"/><circle cx="62" cy="0" r="12" fill="#fff6d0"/></g>
-      <circle cx="764" cy="688" r="40" fill="url(#tdBeamG)" opacity=".8"/>
+      <polygon points="749,621 888,342 912,362" fill="#fff2c4" opacity=".18"/>
+      <g transform="translate(720 676) rotate(-62)"><rect x="-6" y="-12" width="56" height="24" rx="6" fill="#2e3346"/><rect x="44" y="-16" width="16" height="32" rx="4" fill="#4a5068"/><circle cx="62" cy="0" r="12" fill="#fff6d0"/></g>
+      <circle cx="749" cy="621" r="40" fill="url(#tdBeamG)" opacity=".8"/>
     </g>
     <!-- 町の家並み -->
     <path d="M200 740 V650 l40 -30 l40 30 V640 h60 V610 l30 -24 l30 24 V650 h80 V630 l50 -34 l50 34 V660 h70 V620 h40 V650 l40 -26 l40 26 V740Z" fill="#05070f"/>
@@ -501,7 +504,7 @@ const PANELS = {
 const CSS = `
 #panel{background:rgba(10,14,30,.95);border-color:rgba(243,207,114,.4)}
 #panel .cap{color:#b8b6c8}
-.td-sweep{animation:tdSweep 7.5s ease-in-out infinite;transform-origin:1060px 352px}
+.td-sweep{animation:tdSweep 7.5s ease-in-out infinite}
 @keyframes tdSweep{0%,100%{opacity:.25}35%{opacity:1}60%{opacity:.6}}
 .td-blink{animation:tdBlink 1.4s steps(2,jump-none) infinite}
 @keyframes tdBlink{0%{opacity:.15}100%{opacity:1}}
@@ -542,7 +545,7 @@ const CSS = `
 .td-pcb .td-chips{margin:5px 0 3px;gap:3px}
 .td-pcb .td-chip{padding:3px 4px}
 .td-sig{text-align:right;font-size:12px !important;margin-top:2px}
-.td-stamp{position:absolute;right:8px;top:8px;width:46px;height:46px;border:2px solid #b8352f;border-radius:50%;color:#b8352f;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;transform:rotate(-12deg);opacity:.75}
+.td-stamp{float:right;margin:0 -2px 2px 6px;width:46px;height:46px;border:2px solid #b8352f;border-radius:50%;color:#b8352f;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;transform:rotate(-12deg);opacity:.75}
 /* 自由研究 */
 .td-paper{background:#fbf7e8;color:#2a3a5a;border-radius:4px;padding:6px 10px;width:min(90vw,430px);position:relative;font-family:"Zen Maru Gothic",sans-serif;
   background-image:linear-gradient(rgba(120,170,140,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(120,170,140,.18) 1px,transparent 1px);background-size:12px 12px}
@@ -591,6 +594,20 @@ const CSS = `
 /* 夜の点滅 */
 .td-night{background:radial-gradient(ellipse at center,#18224a,#070b1e);border-radius:8px;padding:10px 12px;width:min(86vw,420px)}
 .note .pv .td-paper,.note .pv .td-book,.note .pv .td-letter{width:min(92vw,430px)}
+/* スマホ：パネルの内側に収める */
+@media (max-width:640px){
+  #panel{padding:10px 12px 8px}
+  #panel .td-paper,#panel .td-book,#panel .td-letter,#panel .td-night,#panel .td-plate{width:calc(100vw - 58px)}
+}
+/* 背の低いスマホ：入力欄にパネルの下端が隠れないように詰める */
+@media (max-width:640px) and (max-height:720px){
+  #panel .cap{margin-top:3px;font-size:11px;line-height:1.3}
+  .td-chart{width:min(84vw,38vh,360px)}
+  .td-lockrow{margin-top:4px}.td-lockrow .dial{width:28px;height:32px;font-size:16px}.td-brass{font-size:12px;padding:2px 8px}
+  .td-paper{padding:4px 8px}.td-rt b{font-size:15px}.td-rm{font-size:10px;line-height:1.28;padding-top:2px}.td-rsvg{width:92%;margin:0 auto}.td-rs{margin:0}
+  .td-dt td{height:14px}.td-dt th{padding:0}.td-bh{margin-bottom:2px;padding-bottom:2px}.td-bf{margin-top:2px;padding-top:2px}
+  .td-q1{margin-bottom:4px}.td-q1h{margin-bottom:3px}.td-plate.sm .td-tb th,.td-plate.sm .td-tb td{height:18px}.td-plate.sm .td-ps{line-height:1.3}.td-pn{margin-top:3px}
+}
 `;
 
 /* ============ 場面の切り替え ============ */
@@ -683,8 +700,8 @@ Nazo.boot({
     const stage = n => fx(() => { flags.stage = n; applyStage(api); });
     // 漢字・カタカナ・「を/お」・単独の濁点を吸収してひらがなに
     const kana = a => norm(String(a).normalize('NFKC').replace(/\s+(?=゙)/g, '').normalize('NFC')
-      .replace(/星影/g, 'ほしかげ').replace(/丸/g, 'まる').replace(/元気/g, 'げんき')
-      .replace(/二十歳|二十才|20歳|20才|20さい/g, 'はたち')
+      .replace(/星/g, 'ほし').replace(/影/g, 'かげ').replace(/丸/g, 'まる').replace(/元気/g, 'げんき')
+      .replace(/二十歳|二十才|20歳|20才|20さい|二十/g, 'はたち')
       .replace(/娘/g, 'むすめ').replace(/頼/g, 'たの')).replace(/を/g, 'お').replace(/゙/g, '');
 
     return {
@@ -783,6 +800,7 @@ Nazo.boot({
           check: a => ['ほしかげ', 'ほしかけ', 'ほしかげまる', 'ほしかけまる'].includes(kana(a)),
           near: a => {
             const n = kana(a);
+            if (n.includes('ほしかげ') || n.includes('ほしかけ')) return ['think', '「ほしかげ」は読めてると思います！\n錠には、その言葉だけを。'];
             if (n === 'ほしか' || n === 'ほしかけ゛') return ['think', 'あと少し！ 最後の、短い光ひとつだけのかたまりは……？'];
             if (n.startsWith('ほし')) return ['think', '「ほし」までは合ってると思います！\n続きのかたまりも、同じように。'];
             if (n.startsWith('ほ')) return ['think', '一文字目は合ってそう。'];
@@ -864,6 +882,7 @@ Nazo.boot({
           check: a => ['げんき', 'けんき'].includes(kana(a)),
           near: a => {
             const n = kana(a);
+            if (n.includes('げんき') || n.includes('けんき')) return ['think', '「げんき」は読めてる！\n答えは、その言葉だけでいいと思う。'];
             if (n.startsWith('こ')) return ['think', '最初のかたまり、短い光が多すぎないかな。\nふだんの灯台の光、まざってない？'];
             if (n.includes('けん') || n.includes('げん')) return ['think', 'あと少し！ 最後のかたまりも読んでみて。'];
             if (n.startsWith('け') || n.startsWith('げ')) return ['think', '一文字目は合ってそう！'];
@@ -905,9 +924,10 @@ Nazo.boot({
       ],
       q3in: [
         { t: 'input', id: 'q3', prompt: 'この一月の天気欄が告げる言葉は？',
-          check: a => kana(a) === 'はたち',
+          check: a => kana(a) === 'はたち' || kana(a) === '20',
           near: a => {
             const n = kana(a);
+            if (n.includes('はたち')) return ['think', '「はたち」は読めてる！\n答えは、その言葉だけで。'];
             if (n === 'ちたは') return ['think', '文字は合ってる！ 読む順番は、一日から。'];
             if (n.startsWith('はた')) return ['think', 'あと一文字！'];
             if (n.startsWith('は')) return ['think', '一文字目は合ってそう！ 続きも同じように。'];
@@ -960,7 +980,7 @@ Nazo.boot({
       ],
       q4in: [
         { t: 'input', id: 'q4', prompt: '扉の三桁の数字は？', inputmode: 'numeric',
-          check: a => digits(a) === '160',
+          check: a => digits(String(a).replace(/百六十/g, '160').replace(/[〇零一二三四五六七八九]/g, c => '〇一二三四五六七八九'.indexOf(c) < 0 ? '0' : '〇一二三四五六七八九'.indexOf(c))) === '160',
           near: a => {
             const d = digits(a);
             if (/南|東|西|北/.test(a)) return ['think', '方角はたぶん合ってる！\nでも錠は、数字のダイヤルなんだよね。'];
@@ -1023,6 +1043,7 @@ Nazo.boot({
           check: a => kana(a) === 'むすめおたのむ',
           near: a => {
             const n = kana(a);
+            if (n.includes('むすめおたの')) return ['sad', '……ちゃんと、読めてる。\n日誌の光のとおりの言葉で、答えよう。'];
             if (n === 'むすめたのむ') return ['sad', '……ほとんど、読めてる。\nでも、行をひとつ飛ばしてないかな。風力10の行。'];
             if (n.startsWith('むすめ')) return ['sad', '「むすめ」……。\n続きも、同じ方位の行だけを。'];
             if (n.startsWith('むす')) return ['think', 'そこまで合ってると思う。続きを。'];

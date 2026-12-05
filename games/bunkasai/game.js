@@ -658,10 +658,10 @@ Nazo.boot({
     const solved = k => fx(() => { hidePanel(); Audio.sfx('correct'); flash(); flags[k] = true; });
     // 表記ゆれ（漢字・数字→かな）をそろえてから norm
     const kana = a => norm(String(a).normalize('NFKC')
-      .replace(/早仕舞い?|早じまい|早終い/g, 'はやじまい').replace(/閉店/g, 'へいてん')
+      .replace(/早仕舞い?|早じまい|早終い/g, 'はやじまい').replace(/仕舞い?/g, 'じまい').replace(/閉店/g, 'へいてん')
       .replace(/放送/g, 'ほうそう').replace(/室/g, 'しつ').replace(/部/g, 'ぶ')
-      .replace(/(14|十四)(時|じ)/g, 'にじ').replace(/(2|二)(時|じ)/g, 'にじ').replace(/校庭/g, 'こうてい').replace(/集合/g, 'しゅうごう').replace(/集ま/g, 'あつま')
-      .replace(/(5|五)(階|かい)/g, 'ごかい').replace(/窓/g, 'まど').replace(/見/g, 'み')
+      .replace(/(14|2)[:：]00/g, '2時').replace(/午後/g, 'ごご').replace(/(14|十四)(時|じ)/g, 'にじ').replace(/(2|二)(時|じ)/g, 'にじ').replace(/校庭/g, 'こうてい').replace(/集合/g, 'しゅうごう').replace(/集ま/g, 'あつま')
+      .replace(/(5|五)(階|かい|[Ff](?![a-z]))/g, 'ごかい').replace(/病院/g, 'びょういん').replace(/窓/g, 'まど').replace(/見/g, 'み')
       .replace(/今度/g, 'こんど').replace(/皆/g, 'みんな').replace(/一緒/g, 'いっしょ')
       .replace(/資料/g, 'しりょう').replace(/[箱函]/g, 'はこ').replace(/底/g, 'そこ').replace(/アルバム/g, 'あるばむ'));
     const has = (n, ...ws) => ws.some(w => n.includes(w));
@@ -841,7 +841,7 @@ Nazo.boot({
       hosoAgain: [go('hoso'), fx(() => showPanel('script')), S('think', '頭だけ、ゆっくり読む……。'), jump('q3')],
       q3: [
         { t: 'input', id: 'q3', prompt: '放送原稿にかくされた言葉は？',
-          check: a => /^にじにこうてい(へ|に|で)?(あつまれ|あつまって|しゅうごう)?$/.test(kana(a)),
+          check: a => /^(ごご)?にじ(ちょうど)?に?こうてい(へ|に|で)?(あつまれ|あつまって|しゅうごう)?$/.test(kana(a)),
           near: a => {
             const n = kana(a);
             if (has(n, 'いてうこにじに', 'いてうこ')) return ['think', '左から読んじゃったかも。\n縦書きは、右の行から。'];
@@ -892,7 +892,7 @@ Nazo.boot({
       gymAgain: [go('gym'), fx(() => showPanel('photos')), S('think', '六枚の写真を、正しい順に……。'), jump('q4')],
       q4: [
         { t: 'input', id: 'q4', prompt: '六枚の写真が伝えている言葉は？',
-          check: a => /^ごかいのまど(へ|から|を)?(みて)?$/.test(kana(a)),
+          check: a => /^(びょういんの)?ごかいの?まど(へ|から|を)?(みて)?$/.test(kana(a)),
           near: a => {
             const n = kana(a);
             if (n.includes('いまごどかの')) return ['think', 'それは、いま並んでる順だね。\nステージに出た順は……？'];
@@ -942,7 +942,7 @@ Nazo.boot({
       shirtAgain: [go('hall'), fx(() => showPanel('tag')), S('think', 'タグの番号と、出し物一覧……。'), jump('q5')],
       q5: [
         { t: 'input', id: 'q5', prompt: 'Tシャツのタグが伝えている言葉は？',
-          check: a => /^こんどはみんなで(いっしょに)?(やろう)?$/.test(kana(a)),
+          check: a => /^こんど(は|わ)みんなで(いっしょに)?(やろう)?$/.test(kana(a)),
           near: a => {
             const n = kana(a);
             if (has(n, 'たであし')) return ['think', '学年のほうで数えちゃったかも。\n例の「3-2 → し」を見なおして。'];
@@ -989,7 +989,7 @@ Nazo.boot({
       roofAgain: [go('roof'), fx(() => showPanel('card')), S('think', '五つの答えを、マスに……。'), jump('q6')],
       q6: [
         { t: 'input', id: 'q6', prompt: '「二日目の しまい場所」は？',
-          check: a => /^(しりょう(ば|は)こ|あるばむのはこ|はこ)のそこ$/.test(kana(a)),
+          check: a => /^(しりょうの?(ば|は)こ|あるばむのはこ|はこ)のそこ$/.test(kana(a)),
           near: a => {
             const n = kana(a);
             if (n === 'はこ' || n === 'はこの') return ['smile', '「はこ」……箱？\nつづきの三つも読んでみて。'];

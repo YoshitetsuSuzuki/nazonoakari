@@ -615,13 +615,13 @@ const CSS = `:root{--accent:#3d6fa8;--gold:#ffcf7a;--panel:rgba(8,13,26,.9);--li
 .sk-orbit{width:min(86vw,350px);color:#e6eefc}
 .sk-orbit .lg{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;color:#cfe0ff;margin:4px 0}
 .sk-orbit .lg i{display:inline-block;width:9px;height:9px;margin-right:3px;vertical-align:-1px}
-.sk-orbit .lg i.o{border:2px solid #fff;border-radius:50%;width:6px;height:6px}.sk-orbit .lg i.d{background:#c39bff;transform:rotate(45deg) scale(.8)}
+.sk-orbit .lg i.o{border:2px solid #fff;border-radius:50%;width:6px;height:6px}.sk-orbit .lg i.d{background:#e6eefc;transform:rotate(45deg) scale(.8)}
 .sk-orbit table{width:100%;border-collapse:collapse;font:500 11.5px/1.35 ui-monospace,Menlo,monospace;background:#0b0f18;border-radius:6px;text-align:center}
 .sk-orbit th{font:500 10px "Zen Maru Gothic",sans-serif;color:#9fb3d8;padding:2px;border-bottom:1px solid #2b3e5f}
 .sk-orbit td{color:#ffd9a8;padding:0 4px}
 .sk-orbit ul{margin:4px 0 0 1.2em;font-size:10.5px;line-height:1.5;color:#dfe8f8}.sk-orbit b{color:#ffcf7a}
 .note .pv .sk-term,.note .pv .sk-doc,.note .pv .sk-memo,.note .pv .sk-star,.note .pv .sk-rx,.note .pv .sk-light,.note .pv .sk-orbit{max-width:100%}
-@media (max-width:640px){#panel{padding:9px 9px 7px}.sk-memo .mt p{font-size:12px;line-height:1.55}.sk-term{font-size:10.5px}}
+@media (max-width:640px){#panel{padding:9px 9px 7px;scrollbar-width:thin}.sk-orbit>svg{width:78%!important;margin:0 auto}.sk-orbit table{font-size:10.5px;line-height:1.25}.sk-orbit ul{font-size:10px;line-height:1.4}.sk-rx>svg{width:82%!important;margin:0 auto}.sk-rx table{line-height:1.18}.sk-rx .nt{line-height:1.35}.sk-star>svg{width:82%!important;margin-left:auto;margin-right:auto}.sk-star .fr svg{width:100px;height:100px}.sk-memo .mt p{font-size:12px;line-height:1.55}.sk-term{font-size:10.5px}}
 @media (max-height:620px){.sk-memo .mt p{font-size:11.5px;line-height:1.45}}`;
 
 /* ============ 場面の切り替え ============ */
@@ -654,7 +654,7 @@ const kanjiNum = s => String(s).replace(/[〇零一二三四五六七八九十�
   }
   return String(total + sec + num);
 });
-const dg = s => kanjiNum(String(s).normalize('NFKC')).replace(/\D/g, '');
+const dg = s => kanjiNum(String(s).normalize('NFKC').replace(/(\d+)万(\d{1,4})?(?!\d)/g, (_, a, b) => String(+a * 10000 + (+b || 0)))).replace(/\D/g, '');
 
 /* ============ 作品の設定 ============ */
 Nazo.boot({
@@ -697,7 +697,21 @@ Nazo.boot({
     { if: f => f.q5, t: '照度センサーの記録', p: '解けた：「NAO OKITE」――ナオ、起きて。', pv: 'light' },
     { if: f => f.q6, t: 'ソラへの指令', p: '軌道C・着水05:42・逆噴射04:52（日本時間）＝SCLK 21900。', pv: 'cmd' },
   ],
-  setup(api) { setScene(api); },
+  setup(api) {
+    setScene(api);
+    // 答えの入力中は、パネルが入力欄に重ならないよう高さを抑える（入りきらない分はパネルの中でスクロール）。
+    // 入力欄の位置はエンジンが文章の行数に合わせて動かすので、そのたびに測りなおす。
+    const pn = api.$('panel'), iu = api.$('inputUI');
+    if (pn && iu) {
+      const fit = () => {
+        if (!iu.classList.contains('on') || !pn.classList.contains('on')) { pn.style.maxHeight = ''; pn.style.overflowY = ''; return; }
+        pn.style.maxHeight = Math.max(140, iu.offsetTop - pn.offsetTop - 8) + 'px'; pn.style.overflowY = 'auto';
+      };
+      new MutationObserver(fit).observe(iu, { attributes: true, attributeFilter: ['class', 'style'] });
+      new MutationObserver(fit).observe(pn, { attributes: true, attributeFilter: ['class'] });
+      window.addEventListener('resize', fit);
+    }
+  },
   onReset(api) { setScene(api); },
   onContinue(api) { api.flags.bgMode = 'room'; api.flags.aos = false; setScene(api); },
   drawCard(x) {
@@ -916,13 +930,13 @@ Nazo.boot({
       logAgain: [fx(() => showPanel('log1')), S('think', 'SCLKは、計算機が起きてからの秒数……。'), jump('q1')],
       q1: [
         { t: 'input', id: 'q1', prompt: 'ひばりで異常が起きたのは、\n日本時間で何時何分？',
-          check: a => { const d = dg(a), n = nz(a); if (/午前|am/.test(n)) return false; return d === '2247' || d === '224700' || (/午後|pm/.test(n) && (d === '1047' || d === '104700')); },
+          check: a => { const d = dg(a), n = nz(a); if (/午前|am/.test(n)) return false; return d === '2247' || d === '224700' || (/午後|pm|夜|よる/.test(n) && (d === '1047' || d === '104700')); },
           near: a => {
             const d = dg(a);
             if (/^1347(00)?$/.test(d)) return ['think', '「13時47分」は世界時ね。\n日本時間に直すと？'];
             if (/^0?211(20)?$/.test(d) || d === '7880') return ['think', 'それは、SCLKそのもの。\n受信した時刻から、引いてみて。'];
             if (/^(1558|0?058)(20)?$/.test(d)) return ['think', 'それは受信した時刻。\n計算機が0から数えはじめたのは、もっと前。'];
-            if (/^1047(00)?$/.test(d) && !/午前|午後|am|pm/.test(nz(a))) return ['think', '10時47分……午前？ 午後？\nはっきり書いて。'];
+            if (/^1047(00)?$/.test(d) && !/午前|午後|am|pm|夜|よる/.test(nz(a))) return ['think', '10時47分……午前？ 午後？\nはっきり書いて。'];
             return null;
           },
           hints: [
@@ -957,7 +971,12 @@ Nazo.boot({
       bitsAgain: [fx(() => showPanel('bits')), S('think', '55個の、1と0……。'), jump('q2')],
       q2: [
         { t: 'input', id: 'q2', prompt: '予備ビットが伝えていることは？',
-          check: a => { const n = nz(a).replace(/二酸化炭素|にさんかたんそ|炭酸がす|たんさんがす|しーおーつー|しおつ/g, 'co2'); return n === 'co2' || n === 'c02'; },
+          check: a => {
+            const n = nz(a).replace(/二酸化炭素|にさんかたんそ|炭酸がす|たんさんがす|しーおーつー|しおつ/g, 'co2').replace(/^c02/, 'co2');
+            if (n === 'co2' || /^(co2)+$/.test(n)) return true;
+            // 「CO2が増えている」など、CO2のあとに説明が続く答えも許す（否定・他の物質の併記は除く）
+            return /^(co2)+(が|の|は)?(増|ふえ|ぞうか|上昇|じょうしょう|たま|溜|多|おお|濃|のうど|高|たか|危|きけん|異常|いじょう|発生|はっせい|充満|じゅうまん)/.test(n) && !/ない|なく|じゃ|でわ|では|以外|いがい|ちが|違|o2(?!$)|さんそ|酸素/.test(n.replace(/^(co2)+/, ''));
+          },
           near: a => {
             const n = nz(a);
             if (/^(co|c0|c)$/.test(n)) return ['think', 'いい感じ。\n右にも、まだ文字があるわ。'];
@@ -1028,10 +1047,15 @@ Nazo.boot({
       starAgain: [fx(() => showPanel('star')), S('think', '真上の星が、教えてくれること……。'), jump('q3')],
       q3: [
         { t: 'input', id: 'q3', prompt: 'この画像を撮ったとき、\nひばりがいた場所の緯度は？',
-          check: a => { const raw = String(a).normalize('NFKC'); if (/南|マイナス|-|−/.test(raw)) return false; return dg(a) === '20'; },
+          check: a => {
+            const raw = String(a).normalize('NFKC'); if (/南|マイナス|-|−|^\s*s\s*\d|\d\s*°?\s*s\s*$/i.test(raw)) return false;
+            if (dg(a) === '20') return true;
+            const nums = raw.match(/\d+(\.\d+)?/g); // 「北緯20.3度」のように小数で答えた場合
+            return !!nums && nums.length === 1 && +nums[0] >= 19.5 && +nums[0] <= 20.5;
+          },
           near: a => {
             const raw = String(a).normalize('NFKC'), d = dg(a);
-            if (/南|マイナス|-|−/.test(raw) && d === '20') return ['think', '赤緯はプラス。\n北と南、どっちかしら。'];
+            if (/南|マイナス|-|−|^\s*s\s*\d|\d\s*°?\s*s\s*$/i.test(raw) && d === '20') return ['think', '赤緯はプラス。\n北と南、どっちかしら。'];
             if (/^1[5-7]/.test(d)) return ['think', 'それはアルデバランのあたりね。\n画像の「真ん中」は、どこ？'];
             if (/^2[3-5]$/.test(d)) return ['think', 'それは、すばるのあたり。\n画像の真ん中は、もう少し……。'];
             if (/^[3-6]$/.test(d)) return ['think', 'それは赤経（縦線）ね。\n緯度は、横線の数字よ。'];
@@ -1124,7 +1148,7 @@ Nazo.boot({
       lightAgain: [fx(() => showPanel('light')), S('think', '長い光と、短い光……。'), jump('q5')],
       q5: [
         { t: 'input', id: 'q5', prompt: '船の明かりが伝えていることは？',
-          check: a => { const n = nz(a).replace(/起/g, 'お'); return n === 'naookite' || n === 'なおおきて'; },
+          check: a => { const n = nz(a).replace(/起/g, 'お'); return /^(naookite|なおおきて)+$/.test(n); },
           near: a => {
             const n = nz(a).replace(/起/g, 'お');
             if (n === 'nao' || n === 'なお') return ['think', 'それは、最初の言葉。\n七秒消えたあとにも、続きがある。'];

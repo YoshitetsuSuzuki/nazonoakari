@@ -547,6 +547,7 @@ const CSS = `:root{--accent:#5a6f9a;--gold:#e9d3a0;--panel:rgba(10,12,20,.88);--
 .note .pv .pp,.note .pv .rm-nb,.note .pv .rm-poem,.note .pv .rm-memo,.note .pv .rm-card,.note .pv .rm-log{max-width:100%}
 .note .pv .rm-card,.note .pv .rm-memo{transform:none}
 @media (max-width:640px){#panel{padding:10px 10px 8px}.rm-nb{font-size:11.5px;line-height:22px;background:repeating-linear-gradient(#fbf8ee 0 21px,#d6dfe8 21px 22px)}}
+@media (max-width:640px) and (max-height:700px){.rm-log{line-height:1.36;padding:8px 12px}.rm-log .lsep{margin:3px 0}.rm-plan,.rm-mb{width:min(80vw,330px)}.rm-nb{line-height:20px;background:repeating-linear-gradient(#fbf8ee 0 19px,#d6dfe8 19px 20px)}}
 @media (max-height:600px){.rm-mb{width:min(70vw,300px)}.rm-plan{width:min(70vw,300px)}.rm-nb{font-size:11px;line-height:20px;background:repeating-linear-gradient(#fbf8ee 0 19px,#d6dfe8 19px 20px)}}`;
 
 /* ============ 効果音（ノック・蛍光灯）。エンジンの音量ボタンが OFF なら鳴らさない ============ */
@@ -696,11 +697,14 @@ Nazo.boot({
     // 表記ゆれ（漢字→かな）
     const kana = a => norm(String(a)
       .replace(/[聞聴]/g, 'き')
-      .replace(/野[々野]宮/g, 'ののみや').replace(/佐伯/g, 'さえき').replace(/山田/g, 'やまだ').replace(/木村/g, 'きむら').replace(/正吾/g, 'しょうご').replace(/柊/g, 'ひいらぎ')
+      .replace(/[野の][々野ノの]宮/g, 'ののみや').replace(/佐伯/g, 'さえき').replace(/山田/g, 'やまだ').replace(/木村/g, 'きむら').replace(/正吾/g, 'しょうご').replace(/柊/g, 'ひいらぎ')
       .replace(/春子/g, 'はるこ').replace(/お?休み/g, 'おやすみ')
-      .replace(/(自分|じぶん)の(部屋|へや)/g, 'じぶんのへや').replace(/(私|わたし|僕|ぼく|俺|おれ|あなた)の(部屋|へや)/g, 'わたしのへや'));
+      .replace(/(自分|じぶん)の(部屋|へや)/g, 'じぶんのへや').replace(/うちの部屋/g, 'うちのへや').replace(/(私|わたし|僕|ぼく|俺|おれ|あなた)の(部屋|へや)/g, 'わたしのへや'));
+    // 打ち消し（「〜じゃない」）は正解にしない
+    const neg = a => /(じゃない|じゃなく|ではない|でない|ちがう|違う|ちがい|違い)/.test(String(a)) || /(じゃない|じゃなく|ではない|ちがう|ちがい)/.test(norm(String(a)));
     const KD = { '〇': 0, '零': 0, '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9 };
     const num = a => digits(String(a)
+      .replace(/([一二三四五六七八九]?)百(?:([一二三四五六七八九]?)十)?([一二三四五六七八九]?)/g, (m, h, t, o) => String((h ? KD[h] : 1) * 100 + (m.includes('十') ? (t ? KD[t] : 1) * 10 : 0) + (o ? KD[o] : 0)))
       .replace(/([一二三四五六七八九]?)十([一二三四五六七八九]?)/g, (m, p, q) => String((p ? KD[p] : 1) * 10 + (q ? KD[q] : 0)))
       .replace(/[〇零一二三四五六七八九]/g, ch => KD[ch]));
 
@@ -792,7 +796,7 @@ Nazo.boot({
       c1Again: [fx(() => showPanel('card1')), S('think', '「101は あ」。そして、202、205、104、401。'), jump('q1')],
       q1: [
         { t: 'input', id: 'q1', prompt: '数字のカードが伝えていることは？',
-          check: a => kana(a).includes('きこえた'),
+          check: a => kana(a).includes('きこえた') && !neg(a),
           near: a => {
             const n = kana(a);
             if (/^きけ.?た/.test(n) || n.startsWith('きけ')) return ['think', '今の郵便受けの札の並びで読んだのかな。\nカードには104もある。数字そのものを使ってみて。'];
@@ -849,7 +853,7 @@ Nazo.boot({
       ],
       q2: [
         { t: 'input', id: 'q2', prompt: '詩とノックが伝えていることは？',
-          check: a => kana(a).includes('べらんだ'),
+          check: a => kana(a).includes('べらんだ') && !neg(a),
           near: a => {
             const n = kana(a);
             if (n.includes('かほきま')) return ['think', 'それは各行の最初の文字ですね。\nノックの回数を、どこかで使うのかも。'];
@@ -894,7 +898,8 @@ Nazo.boot({
       d3Again: [fx(() => showPanel('diary')), S('think', '昭和49年の四階は、401から405の五部屋……。'), jump('q3')],
       q3: [
         { t: 'input', id: 'q3', prompt: '昭和49年、404号室に住んでいたのは？（名字で）',
-          check: a => kana(a).includes('ののみや'),
+          // 名前を全部並べる答えは通さない
+          check: a => { const n = kana(a); return n.includes('ののみや') && !/やまだ|さえき|きむら|しょうご|ひいらぎ/.test(n) && !neg(a); },
           near: a => {
             const n = kana(a);
             if (n.includes('さえき')) return ['think', '佐伯さんは「山田さんのおとなり」。\n山田さんはエレベーターのすぐ前……401ですね。'];
@@ -934,7 +939,7 @@ Nazo.boot({
       ],
       q4: [
         { t: 'input', id: 'q4', prompt: 'むかしの404号室は、今の何号室？',
-          check: a => num(a) === '405' || /わたしのへや|じぶんのへや/.test(kana(a)),
+          check: a => !neg(a) && (num(a) === '405' || /わたしのへや|じぶんのへや|うちのへや/.test(kana(a))),
           near: a => {
             const d = num(a);
             if (d === '402') return ['think', '図面の向き、同じですか？\n方位の記号と、階段の位置を見くらべて。'];
@@ -977,14 +982,14 @@ Nazo.boot({
       ],
       e5Again: [fx(() => showPanel('elelog')), S('think', '一時半には空っぽ。新聞は四時半。玄関は閉まったまま……。'), jump('q5')],
       q5: [
-        { t: 'input', id: 'q5', prompt: '手紙の人がエレベーターに乗ったのは、何時何分？',
-          check: a => ['248', '0248'].includes(num(a)),
+        { t: 'input', id: 'q5', prompt: '手紙の人が一階へ降りてきた便は、何時何分？',
+          check: a => ['248', '0248'].includes(num(a)) && !neg(a),
           near: a => {
             const d = num(a).replace(/^0/, '');
             if (d === '253') return ['think', 'それは、上の階へ戻った時刻かも。\n一階へ降りてきたのは？'];
-            if (['052', '52', '104'].includes(d)) return ['think', 'その時刻だと、一時半の見回りより前。\nそのあと見たとき、郵便受けは空っぽでした。'];
+            if (['052', '52', '104', '2341'].includes(d)) return ['think', 'その時刻だと、一時半の見回りより前。\nそのあと見たとき、郵便受けは空っぽでした。'];
             if (['452', '520'].includes(d)) return ['think', 'それだと、新聞が配られたあと。\n手紙は、新聞の下にあったんです。'];
-            if (['147', '215', '2341'].includes(d)) return ['think', 'その便は、一階に止まってないですね。'];
+            if (['147', '215'].includes(d)) return ['think', 'その便は、一階に止まってないですね。'];
             return null;
           },
           hints: [
@@ -1040,7 +1045,7 @@ Nazo.boot({
       /* ---- 謎6：真夜中のノック（ぜんぶを合わせる） ---- */
       q6: [
         { t: 'input', id: 'q6', prompt: '真夜中のノックが伝えていることは？',
-          check: a => kana(a).includes('はるこ'),
+          check: a => kana(a).includes('はるこ') && !neg(a),
           near: a => {
             const n = kana(a);
             if (n.includes('おやすみ')) return ['smile', '後半は「おやすみ」……！\nその前の、三つの組は？'];
